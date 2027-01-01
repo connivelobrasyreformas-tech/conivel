@@ -111,6 +111,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offse
 .ln .c .lb{display:none;font-size:13px;font-weight:500;color:var(--ink2)}
 .ln .c input{padding:0 var(--s1);text-align:right;font-variant-numeric:tabular-nums}
 .ln .c .u{text-align:left}
+.ln .c input.rev{border-color:var(--a);background:var(--a-soft)}
 .ln .imp{min-height:var(--s5);display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:640px){
  .th{display:none}
@@ -244,7 +245,8 @@ nav button.on .ic{transform:translateY(-2px) scale(1.08)}
   <div class="hero"><h2>Describe la obra y sale el <em>presupuesto</em></h2>
   <p class="muted">Escríbelo o díctalo como se lo contarías a un compañero. Salen tus partidas con tus precios.</p></div>
   <div class="card">
-  <textarea id="desc" placeholder="Ej.: Baño completo de 5 m², cocina de 10 m², pintar el piso de 80 m² y cambiar 4 puertas"></textarea>
+  <textarea id="desc" oninput="vistaPrevia()" placeholder="Ej.: Cliente María Pérez, teléfono 600 000 000, calle Mayor 3. Baño completo de 5 metros cuadrados, alicatar la cocina de 10 metros y cambiar 4 puertas"></textarea>
+  <p class="muted" id="vista" aria-live="polite"></p>
   <div class="row">
     <button class="btn" id="btnMic" onclick="dictar()"><svg class="ic"><use href="#i-mic"/></svg><span>Dictar</span></button>
     <button class="btn main grow" onclick="generar()"><svg class="ic"><use href="#i-zap"/></svg>Generar presupuesto</button>
@@ -499,84 +501,165 @@ let totV=0,totR;function cuenta(a){const el=$("bigTot");cancelAnimationFrame(tot
 function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
  if(v==="catalogo")renderCat();if(v==="historial")renderHist();if(v==="editor")render();escalona(v);if(v==="ajustes")loadCfg();if(v==="inicio")estadoInicio()}
 
-// ===================== GENERADOR (sin conexión) =====================
+// ===================== GENERADOR (sin conexión): entiende lo escrito o dictado =====================
 const geo=a=>{const l=Math.sqrt(a);return{a,ml:4*l,w:4*l*(+CFG.alt||2.5)}};
-const NUMW={un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8};
-function cuentaAntes(t,i){const pre=t.slice(Math.max(0,i-14),i);const m=pre.match(/(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho)\s+(?:\w+\s+)?$/);if(!m)return 1;return NUMW[m[1]]||parseInt(m[1])||1}
-function areaCerca(t,i){const m=t.slice(i,i+48).match(/(\d+(?:\.\d+)?)\s*(?:m2|m²|metros|mts)/);return m?parseFloat(m[1]):null}
+const NUM={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+const DEC={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+// Pasa a cifras y unidades lo que se dice de palabra: "cinco metros cuadrados" -> "5 m2", "tres por dos" -> "6 m2"
+function cifras(t){
+ t=t.replace(/(\d),(\d)/g,"$1.$2");
+ t=t.replace(new RegExp("\\b("+Object.keys(DEC).join("|")+")(?:\\s+y\\s+(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?\\b","g"),(m,d,u)=>DEC[d]+(u?NUM[u]:0));
+ t=t.replace(/\bcien\b/g,"100").replace(new RegExp("\\b("+Object.keys(NUM).join("|")+")\\b","g"),m=>NUM[m]);
+ t=t.replace(/(\d+)\s+y\s+medi[oa]\b/g,(m,n)=>(+n+.5)).replace(/(\d+)\s+(?:coma|con)\s+(\d+)\b/g,"$1.$2");
+ t=t.replace(/metros?\s+cuadrados?|m²|mts?\s?2\b|m\s2\b/g,"m2").replace(/metros?\s+lineales?/g,"ml").replace(/(\d)\s*(?:metros?|mts?)\b/g,"$1 m");
+ t=t.replace(/(\d+(?:\.\d+)?)\s*(?:m\s+)?(?:por|x)\s+(\d+(?:\.\d+)?)\s*(?:m2|m\b)?/g,(m,x,y)=>r2(x*y)+" m2");
+ return t}
+const HAB=[["bano",/\bbanos?\b|\baseos?\b/,"Baño"],["cocina",/\bcocinas?\b/,"Cocina"],["lav",/lavanderia|galeria|lavadero/,"Lavandería"],["salon",/\bsalon\b|comedor/,"Salón"],["dorm",/dormitorios?|habitacion(?:es)?/,"Dormitorio"],["pasillo",/pasillo|recibidor/,"Pasillo"],["terraza",/terraza|balcon/,"Terraza"],["viv",/vivienda|\bpiso\b|\bcasa\b/,"Vivienda"]];
 const TPL={
- bano:{re:/\bbanos?\b|\baseos?\b/,cap:"Baño",tit:"Reforma de baño",def:5,it:g=>[["B02",3],["B01",2],["B04",g.w],["B05",g.a],["B06",g.a],["B09",1],["B10",3],["B11",1],["B12",g.w],["B13",g.w],["B07",g.a],["B08",g.a],["B14",1],["B15",1],["B16",1],["B17",1],["B18",1],["B19",1],["B20",1],["B21",1],["B22",3]]},
- cocina:{re:/\bcocinas?\b/,cap:"Cocina",tit:"Reforma de cocina",def:10,it:g=>{const m=Math.max(3,Math.round(g.ml*4.5)/10);return[["C01",m],["C02",1],["C03",1],["C04",m],["C05",g.w*.6],["C07",g.w*.6],["C08",g.w*.6],["C06",g.a],["C09",1],["C10",2],["C11",m],["C12",m],["C13",1],["C14",1],["C15",1],["C18",4]]}}
+ bano:g=>[["B02",3],["B01",2],["B04",g.w],["B05",g.a],["B06",g.a],["B09",1],["B10",3],["B11",1],["B12",g.w],["B13",g.w],["B07",g.a],["B08",g.a],["B14",1],["B15",1],["B16",1],["B17",1],["B18",1],["B19",1],["B20",1],["B21",1],["B22",3]],
+ cocina:g=>{const m=Math.max(3,Math.round(g.ml*4.5)/10);return[["C01",m],["C02",1],["C03",1],["C04",m],["C05",g.w*.6],["C07",g.w*.6],["C08",g.w*.6],["C06",g.a],["C09",1],["C10",2],["C11",m],["C12",m],["C13",1],["C14",1],["C15",1],["C18",4]]}
 };
+// Reglas: [expresión, función(x) -> lista de [código, tipo de cantidad]]. Tipos: n (unidades), pared, suelo, techo, pintura, largo, mueble
+// x.hab = estancia; x.quita / x.pone = si la frase habla de quitar o de poner
+const coc=x=>x.hab==="cocina";
+const qp=(x,rem,ins)=>[...(x.quita?rem:[]),...(x.pone||!x.quita?ins:[])];
+const REGLAS=[
+ [/alicat|azulej/,x=>qp(x,[[coc(x)?"C05":"B04","pared"]],[[coc(x)?"C08":"B13","pared"]])],
+ [/enfosc/,x=>[[coc(x)?"C07":"B12","pared"]]],
+ [/falso techo|techo de (?:pladur|escayola)/,x=>qp(x,[["V05","suelo"]],[[coc(x)?"C06":"B08","suelo"]])],
+ [/\bfocos?\b|apliques?|downlights?/,x=>[[coc(x)?"C18":"B22","n"]]],
+ [/laminado|parquet|\bparque\b|tarima/,x=>[...(x.quita?[["V01","largo"]]:[]),["V08","suelo"],["V10","largo"]]],
+ [/\b(?:suelo|pavimento|solado|baldosas?)\b/,x=>x.lam?[]:qp(x,[["B05","suelo"]],[["B07","suelo"]])],
+ [/nivela|autonivel/,x=>[[x.hab==="bano"?"B06":"V09","suelo"]]],
+ [/rodapie/,x=>x.lam?[]:qp(x,[["V01","largo"]],[["V10","largo"]])],
+ [/\bpint/,x=>[["V12","pintura"]]],
+ [/\balis|gotele/,x=>[["V11","pared"]]],
+ [/\bpuertas?\b(?! de garaje)/,x=>qp(x,[["V02","n"]],[["V06","n"]])],
+ [/\bventanas?\b/,x=>qp(x,[["V03","n"]],[["V07","ventana"]])],
+ [/\barmarios?\b/,x=>x.quita?[["V04","n"]]:[]],
+ [/tabique|tirar (?:la |1 |el )?(?:pared|muro)|abrir la cocina/,x=>[["C19","tabique"],["C20","uno"]]],
+ [/inodoro|\bwc\b|vater/,x=>qp(x,[["B02","n"]],[["B14","n"]])],
+ [/sanitarios/,x=>[["B02","n3"]]],
+ [/lavabo|mueble de bano/,x=>[["B15","n"],["B16","n"]]],
+ [/espejo/,x=>[["B17","n"]]],
+ [/plato de ducha|plato ducha/,x=>[["B18","n"],["B20","n"]]],
+ [/mampara/,x=>[["B19","n"]]],
+ [/extractor/,x=>[["B21","n"]]],
+ [/\bbanera/,x=>[["B03","n"]]],
+ [/puntos? de agua|tomas? de agua/,x=>[[x.hab==="bano"?"B10":coc(x)?"C10":"L03","n"]]],
+ [/saneamiento|desagues?/,x=>[[x.hab==="bano"?"B09":coc(x)?"C09":"L01","uno"]]],
+ [/electribano|electricidad (?:del|de|en el|para el) bano/,x=>[["B11","uno"]]],
+ [/instalacion electrica|electricidad (?:nueva|completa)|cablead|renovar la electricidad/,x=>[["I01","uno"],["I04","uno"]]],
+ [/boletin/,x=>[["I04","uno"]]],
+ [/derivacion individual/,x=>[["I03","uno"]]],
+ [/\brozas\b/,x=>[["I02","largo10"]]],
+ [/muebles? de cocina|mobiliario/,x=>qp(x,[["C01","mueble"]],[["C11","mueble"]])],
+ [/encimera/,x=>qp(x,[["C04","mueble"]],[["C12","mueble"]])],
+ [/fregadero/,x=>qp(x,[["C03","n"]],[["C13","n"],["C14","n"]])],
+ [/campana/,x=>[["C15","n"]]],
+ [/placa de (?:cocina|coccion|induccion)|vitro|induccion/,x=>[["C16","n"]]],
+ [/lavavajillas/,x=>[["C17","n"]]],
+ [/\btermo\b/,x=>[["L02","n"]]],
+ [/aire acondicionado|\bsplit\b/,x=>[["I05","n"]]],
+ [/plataforma|elevadora/,x=>[["G03","n"]]],
+ [/remates? de yeso|enlucid/,x=>[["L04","uno"]]],
+ [/residuos|escombros?|contenedor/,x=>[["G01","uno"]]]
+];
+const VERBO=/\b(?:pon|coloc|instal|cambi|quit|hac|repar|arregl|mont|sustitu|suministr|derrib|demol|pint|alicat|tap|sell|impermeabil|constru|cerr|abr|tir|levant|revest|limpi)\w*/;
+const titulo=s=>s.replace(/\S+/g,w=>w.length>2||/^[A-ZÁÉÍÓÚÑ]/.test(w)?w[0].toUpperCase()+w.slice(1).toLowerCase():w.toLowerCase());
+// Datos del cliente que se dicen al dictar: nombre, teléfono, correo, dirección, descuento, IVA
+function datosCliente(txt){
+ const d={};let r=txt;const saca=(re,fn)=>{const m=re.exec(r);if(m){fn(m);r=r.slice(0,m.index)+" . "+r.slice(m.index+m[0].length)}};
+ r=r.replace(/(\S+)\s+arroba\s+(\S+)\s+punto\s+(com|es|net|org)\b/gi,"$1@$2.$3");
+ saca(/[\w.+-]+@[\w-]+\.[\w.]+/,m=>d.cliMail=m[0].toLowerCase().replace(/\.$/,""));
+ saca(/(?:tel[eé]fono|tel\.?|m[oó]vil|n[uú]mero)?[^\d\n]{0,10}\b([6789]\d{2}[\s.-]?\d{2,3}[\s.-]?\d{2,3}[\s.-]?\d{0,3})\b/i,m=>{const n=m[1].replace(/\D/g,"");if(n.length===9)d.tel=n.replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3")});
+ saca(/(?:en\s+(?:la\s+|el\s+)?|direcci[oó]n\s*:?\s*(?:es\s+)?)?((?:calle|c\/|avenida|avda\.?|av\.|plaza|paseo|camino|carrer|ronda|traves[ií]a|urbanizaci[oó]n)\s+[^,.;\n]{2,60}?)(?=\s*(?:[,.;\n]|$|\b(?:tel[eé]fono|m[oó]vil|correo|cliente|quiere|para|con\s)))/i,m=>d.dir=m[1].trim().replace(/^./,c=>c.toUpperCase()));
+ saca(/(?:client[ea]|a nombre de|se llama|para (?:don|doña|el señor|la señora|el sr\.?|la sra\.?))\s*:?\s+((?:(?!tel[eé]fono|m[oó]vil|direcci|correo|quiere|necesita|que\b|con\b|en\b|para\b|calle|reforma|baño|cocina)[\p{L}'-]+\s?){1,4})/iu,m=>d.cli=titulo(m[1].trim()));
+ saca(/descuento\D{0,12}(\d+(?:[.,]\d+)?)\s*(?:%|por\s*ciento)/i,m=>d.dto=+m[1].replace(",","."));
+ saca(/\biva\b\D{0,12}(10|21)\b|\biva\s+reducido/i,m=>d.iva=m[1]?+m[1]:10);
+ return{d,resto:r}}
 function interpretar(txt){
- const t=norm(txt).replace(/(\d),(\d)/g,"$1.$2");
- const out=[];const tit=[];const has=c=>out.some(o=>o.c===c);
- const add=(c,q)=>{q=r2(q);if(q<=0)return;const o=out.find(x=>x.c===c);if(o)o.q=r2(o.q+q);else out.push({c,q})};
- const gl=t.match(/(?:vivienda|piso|casa)[^.\d]{0,24}(\d+(?:\.\d+)?)\s*(?:m2|m²|metros)/);const aViv=gl?parseFloat(gl[1]):null;
- // Estancias completas
- for(const k in TPL){const T=TPL[k];const m=T.re.exec(t);if(!m)continue;const n=cuentaAntes(t,m.index);const a=areaCerca(t,m.index)||T.def;T.it(geo(a)).forEach(([c,q])=>add(c,q*n));tit.push(T.tit)}
- const hayB=tit.includes("Reforma de baño"),hayC=tit.includes("Reforma de cocina");
- const hit=(re,fn)=>{const m=re.exec(t);if(m)fn(m)};
- // Pintura y alisado
- hit(/\bpint(ar|ura|amos|o)\b/,m=>{const a=areaCerca(t,m.index)||aViv||80;add("V12",a*3.4);tit.push("Pintura")});
- hit(/\balis(ar|ado)\b|gotele/,m=>{const a=areaCerca(t,m.index)||aViv||80;add("V11",a*2.4)});
- // Suelo
- hit(/(?:cambi|pon|coloc|sustitu|instal)\w*\s+(?:el\s+|de\s+|un\s+)?(?:suelo|pavimento)|parquet|parque\b|tarima|laminado/,m=>{const a=areaCerca(t,m.index)||aViv||60;const g=geo(a);
-  if(/baldosa|porcelanico|gres|ceramic/.test(t.slice(m.index,m.index+80))){add("B05",a);add("B06",a);add("B07",a)}else{add("V01",g.ml);add("V09",a);add("V08",a);add("V10",g.ml)}tit.push("Suelo")});
- // Electricidad
- hit(/instalacion electrica|electricidad (?:nueva|completa)|cablead|renovar la electricidad/,()=>{add("I01",1);add("I04",1);tit.push("Electricidad")});
- hit(/boletin/,()=>{if(!has("I04"))add("I04",1)});
- hit(/derivacion individual/,()=>add("I03",1));
- hit(/\brozas\b/,m=>add("I02",cuentaAntes(t,m.index)>1?cuentaAntes(t,m.index):10));
- // Carpintería
- hit(/\bpuertas?\b/,m=>{const n=cuentaAntes(t,m.index);add("V02",n);add("V06",n)});
- hit(/\bventanas?\b/,m=>{const n=cuentaAntes(t,m.index);add("V03",n);add("V07",n*1.5)});
- hit(/\barmarios?\b/,m=>add("V04",cuentaAntes(t,m.index)));
- hit(/(?:quitar|derrib\w*|demol\w*|tirar)\s+(?:el\s+)?falso techo/,m=>add("V05",areaCerca(t,m.index)||aViv||20));
- hit(/\brodapies?\b/,()=>{if(!has("V10")){const g=geo(aViv||60);add("V01",g.ml);add("V10",g.ml)}});
- // Cocina abierta
- hit(/tabique|tirar (?:la |una )?pared|abrir la cocina/,m=>{add("C19",areaCerca(t,m.index)||10);add("C20",1)});
- // Equipos y puntos sueltos
- hit(/\bbanera\b/,()=>add("B03",1));
- hit(/\btermo\b/,()=>add("L02",1));
- hit(/lavavajillas/,()=>add("C17",1));
- hit(/\bplaca\b|vitro|induccion/,()=>add("C16",1));
- hit(/aire acondicionado|\bsplit\b/,()=>add("I05",1));
- hit(/plataforma|elevadora/,m=>add("G03",cuentaAntes(t,m.index)));
- hit(/puntos? de agua|tomas? de agua/,m=>add("L03",cuentaAntes(t,m.index)));
- hit(/lavadora|lavanderia/,()=>{add("L01",1);if(!has("L03"))add("L03",1)});
- if(!hayB){hit(/mampara/,()=>add("B19",1));hit(/plato de ducha/,()=>{add("B18",1);add("B20",1)});hit(/inodoro|\bwc\b|vater/,()=>add("B14",1));hit(/espejo/,()=>add("B17",1));hit(/extractor/,()=>add("B21",1));hit(/lavabo/,()=>{add("B15",1);add("B16",1)})}
- if(!hayC){hit(/campana/,()=>add("C15",1));hit(/fregadero/,()=>{add("C13",1);add("C14",1)})}
- if(!hayB&&!hayC)hit(/\bfocos?\b|apliques?/,m=>add("B22",cuentaAntes(t,m.index)));
- // Residuos si hay derribos
- if(out.some(o=>/^(C0[1-5]|C19|B0[1-5]|V0[1-5])$/.test(o.c)))add("G01",1);
- return{titulo:[...new Set(tit)].join(" · "),items:out};
+ const cl=datosCliente(txt);const t=cifras(norm(cl.resto));
+ const out=[],caps=[],libres=[];let ctx=null;const areas={};let medir=0;
+ const capDe=k=>(HAB.find(h=>h[0]===k)||[])[2];
+ const add=(c,q,cap,rev,suma)=>{q=r2(q);if(!(q>0))return;if(!caps.includes(cap))caps.push(cap);const o=out.find(x=>x.c===c&&x.cap===cap);if(o){o.q=suma?r2(o.q+q):Math.max(o.q,q)}else{out.push({c,q,cap,rev:!!rev});if(rev)medir++}};
+ t.split(/[.;\n,]|\s+y\s+|\btambien\b|\bademas\b|\bluego\b|\bdespues\b/).map(s=>s.trim()).filter(Boolean).forEach(c=>{
+  // Estancia y su superficie
+  let hab=null,m;for(const h of HAB){m=h[1].exec(c);if(m){hab=h[0];break}}
+  let resto=c,nHab=1;
+  if(hab){const pre=c.slice(0,m.index).match(/(\d+)\s*$/);if(pre)nHab=+pre[1];
+   const ar=c.slice(m.index).match(/^\S+\s+(?:(?:complet[oa]s?|integral(?:es)?|enter[oa]s?|de|con|tiene|mide|son|que|unos)\s+){0,4}(\d+(?:\.\d+)?)\s*m2/);
+   if(ar){areas[hab]=+ar[1];resto=c.slice(0,m.index)+c.slice(m.index).replace(ar[0],m[0])}
+   ctx=hab}
+  const ef=hab||ctx;const x={hab:ef,quita:/quit|derrib|demol|levant|desmont|retir|\bpicar|\btirar|cambi|sustitu|renov/.test(c),pone:/\bpon|coloc|instal|nuev|cambi|sustitu|renov|alicatar|pintar|montar|\bhacer/.test(c),lam:/laminado|parquet|\bparque\b|tarima/.test(c)};
+  const exA=(resto.match(/(\d+(?:\.\d+)?)\s*m2/)||[])[1],exL=(resto.match(/(\d+(?:\.\d+)?)\s*(?:ml|m)\b(?!2)/)||[])[1];
+  const g=areas[ef]?geo(areas[ef]):null;const gx=g||(exA?geo(+exA):null);
+  const cuenta=i=>{const k=resto.slice(0,i).match(/(\d+(?:\.\d+)?)(?!\s*(?:m2|ml|m\b|%))\s+(?:[a-z]+\s+){0,2}$/);return k?+k[1]:1};
+  const its=[];
+  REGLAS.forEach(([re,fn])=>{const k=re.exec(resto);if(!k)return;fn(x).forEach(([cod,tipo])=>its.push({cod,tipo,i:k.index}))});
+  // Partidas propias del catálogo: todas sus palabras importantes aparecen en la frase
+  CAT.filter(p=>p.propia).forEach(p=>{const ws=norm(p.d).split(/\W+/).filter(w=>w.length>3);if(ws.length&&ws.every(w=>resto.includes(w.slice(0,Math.max(4,w.length-2)))))its.push({cod:p.c,tipo:p.u==="m²"?"suelo":p.u==="m"?"largo":"n",i:resto.indexOf(ws[0].slice(0,4))})});
+  const completa=/complet|integral|\benter[oa]\b|reforma\w*\s+(?:de\s+|del\s+|el\s+|la\s+|de la\s+)?(?:\d+\s+)?(?:bano|cocina|aseo)/.test(c);
+  const sola=hab&&!its.length&&/^(?:(?:1|el|la|los|las|\d+|reforma\w*|de|del)\s+)*(?:bano|cocina|aseo)s?\b/.test(c);
+  if(TPL[hab]&&(completa||sola)){const cap=capDe(hab)+(nHab>1?"s ("+nHab+")":"");const rev=!areas[hab];TPL[hab](geo(areas[hab]||(hab==="bano"?5:10))).forEach(([cod,q])=>add(cod,q*nHab,cap,rev&&/m/.test(cat(cod).u)));return}
+  if(!its.length){const limpio=c.replace(/^(?:quiero|quiere|necesito|necesita|hay que|tambien|que|me|le|se|nos)\s+/g,"");if(VERBO.test(limpio)&&limpio.split(/\s+/).length>=2&&!/presupuesto/.test(limpio))libres.push({d:limpio,cap:hab?capDe(hab):ctx&&!/viv/.test(ctx)?capDe(ctx):"Otros"});return}
+  its.forEach(({cod,tipo,i})=>{const p=cat(cod);if(!p)return;
+   const deArea=/suelo|pared|pintura|largo|mueble/.test(tipo);
+   const cap=hab?capDe(hab):/^C(19|20)$/.test(cod)&&ctx!=="cocina"?"Vivienda":deArea&&g&&ctx?capDe(ctx):(p.est==="Cocina"||p.est==="Baño")&&ctx&&(ctx==="bano"||ctx==="cocina")?capDe(ctx):p.est;
+   let q=1,rev=false;const n=cuenta(i);
+   if(tipo==="n")q=n;else if(tipo==="n3")q=n>1?n:3;else if(tipo==="uno")q=1;
+   else if(tipo==="ventana"){q=exA?+exA:n*1.5;rev=!exA}
+   else if(tipo==="tabique"){q=exA?+exA:10;rev=!exA}
+   else if(tipo==="largo10"){q=exL?+exL:10;rev=!exL}
+   else if(tipo==="suelo"){if(exA)q=+exA;else if(g)q=g.a;else rev=true}
+   else if(tipo==="pared"){if(exA)q=+exA;else if(g)q=g.w*(coc(x)?.6:1);else rev=true}
+   else if(tipo==="pintura"){if(exA)q=+exA;else if(g)q=ef==="viv"?g.a*3.4:g.w+g.a;else rev=true}
+   else if(tipo==="largo"){if(exL)q=+exL;else if(gx)q=gx.ml;else rev=true}
+   else if(tipo==="mueble"){if(exL)q=+exL;else if(g)q=Math.max(3,Math.round(g.ml*4.5)/10);else rev=true}
+   add(cod,q,cap,rev,tipo==="n")});
+ });
+ if(out.some(o=>/^(C0[1-5]|C19|B0[1-5]|V0[1-5])$/.test(o.c))&&!out.some(o=>o.c==="G01")){out.push({c:"G01",q:1,cap:"Gestión"});if(!caps.includes("Gestión"))caps.push("Gestión")}
+ libres.forEach(l=>{if(!caps.includes(l.cap))caps.push(l.cap)});
+ const gi=caps.indexOf("Gestión");if(gi>=0){caps.splice(gi,1);caps.push("Gestión")}
+ const tit=caps.filter(c=>c!=="Gestión"&&c!=="Otros");
+ return{titulo:tit.length?"Reforma: "+tit.join(", ").toLowerCase():"",items:out,caps,libres,cliente:cl.d,medir};
 }
 const PLANT={"Baño completo":"Reforma completa de baño de 5 m²","Cocina completa":"Reforma completa de cocina de 10 m²","Pintura de vivienda":"Pintar el piso de 80 m²","Cambio de suelo":"Cambiar el suelo de 60 m² por laminado","Instalación eléctrica":"Instalación eléctrica nueva completa y boletín"};
 $("plantillas").innerHTML=Object.keys(PLANT).map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join("");
-$("plantillas").onclick=e=>{const b=e.target.closest("[data-k]");if(b){$("desc").value=PLANT[b.dataset.k];$("desc").focus()}};
+$("plantillas").onclick=e=>{const b=e.target.closest("[data-k]");if(b){$("desc").value=PLANT[b.dataset.k];$("desc").focus();vistaPrevia()}};
 
 function linea(p,q){return{t:"p",c:p.c,d:p.d,u:p.u,q,pr:p.p,prod:p.e||0,pn:p.prod||"",ho:p.ho,hp:p.hp,m:p.m}}
+function lineaLibre(d){return{t:"p",c:"LIB",d:d.charAt(0).toUpperCase()+d.slice(1),u:"ud",q:1,pr:0,prod:0,pn:"",ho:null,hp:null,m:null,rev:true}}
 async function generar(){
  const txt=$("desc").value.trim();if(!txt)return toast("Describe la obra primero");
- const r=interpretar(txt);
- if(!r.items.length)return toast("No he reconocido partidas. Da más detalle o añádelas desde el catálogo");
+ const r=interpretar(txt);const n=r.items.length+r.libres.length;
+ if(!n)return toast("No he reconocido partidas. Da más detalle o añádelas desde el catálogo");
  if(P.lineas.length&&!await ask("Sustituir presupuesto","Hay un presupuesto abierto. Si no lo has guardado, se pierde. ¿Lo sustituyo por el nuevo?"))return;
- P=vacio();P.tit=r.titulo||"Reforma";
- ESTS.forEach(est=>{const its=r.items.map(i=>({p:cat(i.c),q:i.q})).filter(x=>x.p&&x.p.est===est);if(!its.length)return;P.lineas.push({t:"cap",d:est});its.forEach(x=>P.lineas.push(linea(x.p,x.q)))});
- go("editor");toast(r.items.length+" partidas. Las cantidades son estimadas: revísalas");
+ P=vacio();P.tit=r.titulo||"Reforma";Object.assign(P,r.cliente);P.desc=txt;
+ r.caps.forEach(cap=>{const its=r.items.filter(i=>i.cap===cap),lb=r.libres.filter(l=>l.cap===cap);if(!its.length&&!lb.length)return;P.lineas.push({t:"cap",d:cap});
+  its.forEach(i=>{const l=linea(cat(i.c),i.q);if(i.rev)l.rev=true;P.lineas.push(l)});lb.forEach(l=>P.lineas.push(lineaLibre(l.d)))});
+ go("editor");
+ const av=[];if(r.medir)av.push(r.medir+" cantidades por medir");if(r.libres.length)av.push(r.libres.length+" partidas sin precio");
+ toast(n+" partidas"+(av.length?". Revisa lo marcado: "+av.join(" y "):". Las cantidades son estimadas: revísalas"));
 }
-let rec=null;
+// Lo que la app va entendiendo mientras escribes o dictas
+let vT;function vistaPrevia(){clearTimeout(vT);vT=setTimeout(()=>{const el=$("vista"),txt=$("desc").value.trim();if(!txt){el.textContent="";return}
+ const r=interpretar(txt),c=r.cliente,p=[];const n=r.items.length+r.libres.length;
+ p.push(n?n+" partidas en "+r.caps.filter(x=>x!=="Gestión").join(", "):"Todavía no reconozco partidas");
+ if(c.cli)p.push("cliente "+c.cli);if(c.tel)p.push("tel. "+c.tel);if(c.cliMail)p.push(c.cliMail);if(c.dir)p.push(c.dir);if(c.dto)p.push("descuento "+c.dto+" %");if(c.iva)p.push("IVA "+c.iva+" %");
+ el.textContent="Entiendo: "+p.join(" · ")},250)}
+let rec=null,oyendo=false;
 function dictar(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=$("btnMic");
  if(!SR)return toast("Este navegador no dicta. Usa el micrófono del teclado");
- if(rec){rec.stop();return}
- rec=new SR();rec.lang="es-ES";rec.continuous=true;rec.interimResults=true;
- const base=$("desc").value?$("desc").value+" ":"";const b=$("btnMic");
- rec.onresult=e=>{let s="";for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$("desc").value=base+s};
- rec.onend=()=>{rec=null;b.classList.remove("rec");b.innerHTML=ic("mic")+"<span>Dictar</span>"};
- rec.onerror=()=>toast("No he podido usar el micrófono. Revisa los permisos");
- try{rec.start();b.classList.add("rec");b.innerHTML=ic("stop")+"<span>Parar</span>"}catch(e){rec=null}
+ if(oyendo){oyendo=false;if(rec)rec.stop();return}
+ const arranca=()=>{rec=new SR();rec.lang="es-ES";rec.continuous=true;rec.interimResults=true;
+  const base=$("desc").value?$("desc").value.trim()+" ":"";
+  rec.onresult=e=>{let s="";for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$("desc").value=base+s;vistaPrevia()};
+  rec.onend=()=>{if(oyendo){try{arranca()}catch(e){oyendo=false}}if(!oyendo){rec=null;b.classList.remove("rec");b.innerHTML=ic("mic")+"<span>Dictar</span>";vistaPrevia()}};
+  rec.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;oyendo=false;toast(e.error==="not-allowed"?"Permite el micrófono para dictar":"No he podido usar el micrófono")};
+  rec.start()};
+ try{oyendo=true;arranca();b.classList.add("rec");b.innerHTML=ic("stop")+"<span>Parar</span>"}catch(e){oyendo=false;rec=null}
 }
 function estadoInicio(){const n=P.lineas.filter(l=>l.t==="p").length;const b=$("btnSeguir");b.classList.toggle("hidden",!n);if(n)b.textContent="Seguir con «"+(P.tit||"Sin título")+"» · "+eur(P.tot||0)}
 
@@ -594,7 +677,7 @@ function render(){
   np++;return `<div class="ln cols" data-i="${i}" style="--i:${Math.min(i,13)}"><span class="n">${nc?nc+".":""}${np}</span>
    <div class="dd"><textarea class="d" data-f="d" rows="1" aria-label="Partida" placeholder="Nombre de la partida">${esc(l.d)}</textarea><input class="pn" data-f="pn" value="${esc(l.pn||"")}" placeholder="Producto o material" aria-label="Producto o material"></div>
    <label class="c"><span class="lb">Ud</span><input class="u" data-f="u" value="${esc(l.u)}" aria-label="Unidad"></label>
-   <label class="c"><span class="lb">Cantidad</span><input data-f="q" type="number" inputmode="decimal" step="0.01" value="${l.q}" aria-label="Cantidad"></label>
+   <label class="c"><span class="lb">Cantidad</span><input data-f="q" class="${l.rev?"rev":""}" type="number" inputmode="decimal" step="0.01" value="${l.q}" aria-label="Cantidad"></label>
    <label class="c"><span class="lb">Partida €</span><input data-f="pr" type="number" inputmode="decimal" step="0.01" value="${l.pr}" aria-label="Precio de la partida"></label>
    <label class="c"><span class="lb">Producto €</span><input data-f="prod" type="number" inputmode="decimal" step="0.01" value="${l.prod||0}" aria-label="Precio del producto"></label>
    <span class="imp" id="imp${i}"></span>
@@ -603,7 +686,7 @@ function render(){
  $("lines").querySelectorAll("textarea").forEach(alto);
  $("vacio").classList.toggle("hidden",P.lineas.length>0);calc();
 }
-$("lines").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest("[data-i]");if(!f||!row)return;const l=P.lineas[+row.dataset.i];l[f]=["q","pr","prod"].includes(f)?(+e.target.value||0):e.target.value;if(e.target.tagName==="TEXTAREA")alto(e.target);calc()});
+$("lines").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest("[data-i]");if(!f||!row)return;const l=P.lineas[+row.dataset.i];l[f]=["q","pr","prod"].includes(f)?(+e.target.value||0):e.target.value;if(l.rev&&(f==="q"||f==="pr")){delete l.rev;e.target.closest(".ln").querySelectorAll(".rev").forEach(z=>z.classList.remove("rev"))}if(e.target.tagName==="TEXTAREA")alto(e.target);calc()});
 $("lines").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;P.lineas.splice(+b.closest("[data-i]").dataset.i,1);render()});
 document.addEventListener("input",e=>{if(CAMPOS.includes(e.target.id))calc()});
 const impL=l=>l.q*((+l.pr||0)+(+l.prod||0));
