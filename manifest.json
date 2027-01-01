@@ -4,8 +4,8 @@
   "start_url": "./PresupuestoConNivel%20v2.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#2171cc",
+  "background_color": "#f1f6f8",
+  "theme_color": "#17a7ca",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
