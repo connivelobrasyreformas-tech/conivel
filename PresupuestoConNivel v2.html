@@ -672,7 +672,9 @@ function guardarPart(){const v={est:$("mpEst").value,d:$("mpD").value.trim(),u:$
 function resetPart(){if(!edC)return;if(CATX.over[edC])delete CATX.over[edC];else CATX.extra=CATX.extra.filter(z=>z.c!==edC);store.set("cn_cat",CATX);buildCat();cerrarPart();renderCat()}
 
 // ===================== SALIDAS =====================
-function descargar(nombre,contenido,tipo){const b=contenido instanceof Blob?contenido:new Blob([contenido],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}
+async function descargar(nombre,contenido,tipo){const b=contenido instanceof Blob?contenido:new Blob([contenido],{type:tipo});
+ if(esIOS&&tipo!=="application/pdf"){const r=await compartir(b,nombre,tipo);if(r!=="no")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}
 function resumenTexto(){unbind();const T=totales();let s="Presupuesto "+P.ref+(P.tit?" · "+P.tit:"")+(P.cli?"\nCliente: "+P.cli:"")+"\n";
  let nc=0,np=0;const sub={};let cur=-1;P.lineas.forEach((l,i)=>{if(l.t==="cap"){cur=i;sub[i]=0}else if(cur>=0)sub[cur]+=impL(l)});
  P.lineas.forEach((l,i)=>{if(l.t==="cap"){nc++;np=0;s+="\n"+nc+". "+l.d.toUpperCase()+" — "+eur(sub[i])+"\n";return}np++;s+="   "+(nc?nc+".":"")+np+" "+l.d+": "+nfmt(l.q)+" "+l.u+" × "+eur((+l.pr||0)+(+l.prod||0))+" = "+eur(impL(l))+"\n"});
@@ -694,13 +696,24 @@ function exportBC3(){unbind();const f=new Date();const fe=String(f.getDate()).pa
  const bytes=new Uint8Array([...s].map(ch=>{const c=ch.charCodeAt(0);return c<256?c:63}));
  descargar((P.ref||"presupuesto")+".bc3",bytes,"application/octet-stream");toast("BC3 listo para Plan Reforma")}
 function nombrePDF(){return ("Presupuesto "+(P.ref||"")+(P.cli?" "+P.cli:"")).replace(/[^\p{L}\p{N} ._-]/gu,"").trim()+".pdf"}
-function hacerPDF(){if(!P.lineas.length){toast("No hay partidas");return null}if(!window.crearPDF||!window.jspdf){toast("Falta el generador de PDF. Abre la app con conexión una vez");return null}
- unbind();try{return crearPDF(P,CFG,totales(),LOGO)}catch(e){toast("No se ha podido crear el PDF");return null}}
-function descargarPDF(){const d=hacerPDF();if(!d)return;descargar(nombrePDF(),d.output("blob"),"application/pdf");toast("PDF descargado")}
+const esIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function cargaScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let pdfListo=null;
+function cargarPDF(){if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable&&window.crearPDF)return Promise.resolve(true);
+ if(!pdfListo)pdfListo=(async()=>{try{if(!(window.jspdf&&window.jspdf.jsPDF))await cargaScript("jspdf.umd.min.js");if(!window.jspdf.jsPDF.API.autoTable)await cargaScript("jspdf.plugin.autotable.min.js");if(!window.crearPDF)await cargaScript("pdf.js");return true}catch(e){pdfListo=null;return false}})();
+ return pdfListo}
+async function hacerPDF(){if(!P.lineas.length){toast("No hay partidas");return null}
+ if(!await cargarPDF()){toast("No se ha podido cargar el generador de PDF. Comprueba la conexión y vuelve a pulsar");return null}
+ unbind();try{return crearPDF(P,CFG,totales(),LOGO).output("blob")}catch(e){toast("No se ha podido crear el PDF: "+(e&&e.message||e));return null}}
+// Compartir un archivo con el menú del sistema (iPad: Guardar en Archivos, Mail, Imprimir…). Devuelve "ok", "cancel" o "no"
+async function compartir(blob,nombre,tipo,extra){try{const f=new File([blob],nombre,{type:tipo});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share(Object.assign({files:[f]},extra||{}));return "ok"}}catch(e){if(e&&e.name==="AbortError")return "cancel"}return "no"}
+async function descargarPDF(){const blob=await hacerPDF();if(!blob)return;const nom=nombrePDF();
+ if(esIOS){const r=await compartir(blob,nom,"application/pdf");if(r!=="no")return;const u=URL.createObjectURL(blob);if(!window.open(u,"_blank"))location.assign(u);return}
+ descargar(nom,blob,"application/pdf");toast("PDF descargado")}
 function textoCorreo(){const T=totales();return "Hola"+(P.cli?" "+P.cli:"")+":\n\nLe adjunto el presupuesto "+P.ref+(P.tit?" ("+P.tit+")":"")+", por un importe total de "+eur(T.tot)+", IVA incluido. Tiene una validez de "+(P.val||30)+" días.\n\nQuedo a su disposición para cualquier duda.\n\nUn saludo,\n"+CFG.emp+"\n"+CFG.empTel}
-async function enviarPDF(){const d=hacerPDF();if(!d)return;const nom=nombrePDF(),asunto="Presupuesto "+P.ref+(P.tit?" · "+P.tit:""),blob=d.output("blob");
- try{const f=new File([blob],nom,{type:"application/pdf"});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:asunto,text:textoCorreo()});return}}catch(e){if(e&&e.name==="AbortError")return}
+async function enviarPDF(){const blob=await hacerPDF();if(!blob)return;const nom=nombrePDF(),asunto="Presupuesto "+P.ref+(P.tit?" · "+P.tit:"");
+ const r=await compartir(blob,nom,"application/pdf",{title:asunto,text:textoCorreo()});if(r!=="no")return;
  descargar(nom,blob,"application/pdf");
  location.href="mailto:"+encodeURIComponent(P.cliMail||"")+"?subject="+encodeURIComponent(asunto)+"&body="+encodeURIComponent(textoCorreo());
  toast("PDF descargado. Adjúntalo al correo que se ha abierto")}
@@ -732,6 +745,7 @@ buildCat();
 P=store.get("cn_draft",null);if(!P||!Array.isArray(P.lineas))P=vacio();
 P.lineas.forEach(l=>{if(l.t==="p"&&l.prod==null)l.prod=0});
 bind();P.tot=totales().tot;estadoInicio();
+cargarPDF();
 if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
