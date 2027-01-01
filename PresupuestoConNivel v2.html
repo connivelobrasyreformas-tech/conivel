@@ -2,499 +2,633 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#111111">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Presupuesto Con-Nivel</title>
+<meta name="claude:search" content="Aplicación de presupuestos de reforma de Con-Nivel. Se describe o dicta la obra y genera el presupuesto con las partidas y precios propios de la empresa, por estancias. Permite editar partidas, guardar en historial y sacar PDF, CSV y BC3. Diseño claro con un solo acento azul.">
+<meta name="theme-color" content="#2171cc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Presupuesto">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
-:root{--negro:#111;--amarillo:#FFD100;--gris:#F2F2EE;--gris2:#D9D9D2;--texto:#1a1a1a;--muted:#6b6b66;--rojo:#c62828;--verde:#2e7d32}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--gris);color:var(--texto);padding-bottom:90px}
-h1,h2,h3,.disp{font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;text-transform:uppercase;letter-spacing:.02em;font-weight:800}
-header{background:var(--negro);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;padding-top:max(14px,env(safe-area-inset-top))}
-header h1{font-size:22px;line-height:1}
-header h1 span{color:var(--amarillo)}
-header small{font-size:11px;color:#bbb;display:block;font-family:-apple-system,Arial;text-transform:none;letter-spacing:0;font-weight:400}
-.pill{background:var(--amarillo);color:#111;font-weight:700;font-size:12px;padding:5px 10px;border-radius:20px}
-main{max-width:980px;margin:0 auto;padding:16px}
-.view{display:none}.view.on{display:block}
-.card{background:#fff;border:1px solid var(--gris2);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h2{font-size:20px;margin-bottom:8px}
-.hero{background:var(--negro);color:#fff;border:none;padding:22px}
-.hero h2{font-size:34px;line-height:.95;color:#fff}
-.hero h2 span{color:var(--amarillo)}
-.hero p{color:#ccc;margin:8px 0 14px;font-size:14px}
-textarea,input,select{font:inherit;width:100%;border:1px solid var(--gris2);border-radius:10px;padding:11px;background:#fff;color:var(--texto);font-size:16px}
-textarea{min-height:120px;resize:vertical}
-.hero textarea{background:#1e1e1e;color:#fff;border-color:#333;font-size:17px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1;min-width:120px}
-label.l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin:8px 0 4px;font-weight:600}
-button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;-webkit-tap-highlight-color:transparent}
-.b-yes{background:var(--amarillo);color:#111}
-.b-dark{background:var(--negro);color:#fff}
-.b-ghost{background:#fff;color:#111;border:1.5px solid var(--negro)}
-.b-red{background:var(--rojo);color:#fff}
-.b-sm{padding:7px 10px;font-size:13px;border-radius:8px}
-.b-mic{background:#fff;color:#111;width:auto;flex:0 0 auto}
-.b-mic.rec{background:var(--rojo);color:#fff;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.6}}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chip{background:#2a2a2a;color:#eee;border:1px solid #444;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tile{background:#fff;border:1px solid var(--gris2);border-radius:14px;padding:16px 12px;text-align:center;font-weight:700;font-size:15px;cursor:pointer}
-.tile b{display:block;font-size:30px;margin-bottom:4px}
-.tile small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gris2);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border-radius:0;padding:10px 4px 8px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:3px;align-items:center}
-nav button b{font-size:22px;line-height:1}
-nav button.on{color:#111}nav button.on b{color:var(--amarillo);text-shadow:0 0 0 #111}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:2px solid var(--negro)}
-td{padding:6px 4px;border-bottom:1px solid var(--gris2);vertical-align:top}
-td input{padding:6px;font-size:14px;border-radius:6px}
-.cap{background:var(--negro);color:var(--amarillo);font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
-.cap td{padding:8px 6px;border:none}
-.num{text-align:right;white-space:nowrap}
-.tot{background:var(--negro);color:#fff;border-radius:14px;padding:16px 18px}
-.tot .big{font-size:40px;line-height:1;color:var(--amarillo)}
-.tot .r{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:#ccc}
-.tot .r.f{border-top:1px solid #444;margin-top:8px;padding-top:10px;color:#fff;font-weight:700;font-size:16px}
-.hist{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--gris2);border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
-.hist .n{font-weight:700}.hist .s{color:var(--muted);font-size:12px}
-.hist .p{font-family:"Barlow Condensed","Arial Narrow",Arial;font-weight:800;font-size:22px}
-.muted{color:var(--muted);font-size:13px}
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--negro);color:var(--amarillo);padding:12px 18px;border-radius:30px;font-weight:700;z-index:50;display:none}
-.cat-list{max-height:380px;overflow:auto;border:1px solid var(--gris2);border-radius:10px}
-.cat-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--gris2);gap:8px;font-size:14px}
-.cat-item:active{background:var(--gris)}
-.del{color:var(--rojo);background:none;padding:4px 8px;font-size:18px}
-.hidden{display:none}
-.stat{display:flex;gap:10px;margin-top:12px}
-.stat div{flex:1;background:var(--gris);border-radius:10px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase}
-@media print{
- header,nav,.noprint,.toast{display:none!important}
- body{background:#fff;padding:0}
- main{max-width:none;padding:0}
- .view{display:none}#print{display:block!important}
- .tot{background:#111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .cap{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Sistema: espacios múltiplos de 8 · radio interior = radio exterior − espacio · un acento (azul), resto neutro
+   · iconos de una familia (trazo 2, 24 px) · un protagonista por pantalla */
+:root{
+  color-scheme:light;
+  /* Paleta Fibonacci (OKLCH, tono 255 = azul Con-Nivel). Luminosidad = 100 − nº de Fibonacci:
+     tarjeta 99 (1) · fondo 97 (3) · relleno 95 (5) · línea 92 (8) · apoyo 45 (55) · tinta 11 (89) · acento 55
+     Reparto de superficie 13 : 5 : 2 : 1 → claros : tinta : líneas y rellenos : acento */
+  --a:#2171cc; --a-dark:#0c54a0; --a-soft:#e1f0ff;
+  --bg:#f3f5f8; --card:#fbfcfd; --fill:#eceff2; --line:#e1e5ea; --ph:#8c939b;
+  --ink:#01040d; --ink2:#4e5661; --ink3:#4e5661;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px;
+  --r-card:24px; --pad-card:16px; --r-in:8px;      /* 24 − 16 = 8 */
+  --r-modal:32px; --pad-modal:24px;                /* 32 − 24 = 8 */
 }
-#print{display:none;font-size:13px}
-#print .ph{display:flex;justify-content:space-between;border-bottom:4px solid var(--amarillo);padding-bottom:10px;margin-bottom:14px}
-#print h1{font-size:30px}
-.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
-.mod.on{display:flex}.mod .box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%}
-.mod h3{font-size:22px;margin-bottom:8px}.mod p{color:var(--muted);font-size:14px;margin-bottom:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ic{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.muted{color:var(--ink2);font-size:14px}
+
+/* Estructura */
+#app{min-height:100%;display:flex;flex-direction:column}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--s2) var(--s3);display:flex;align-items:center;gap:var(--s2);position:sticky;top:0;z-index:20}
+header .mark{width:40px;height:40px;border-radius:var(--r-in);background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:.02em}
+header h1{font-size:16px;line-height:1.25;font-weight:700}
+header p{font-size:12px;color:var(--ink3)}
+header .ref{margin-left:auto;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:var(--s3) var(--s2) calc(var(--s6)*2 + var(--s2))}
+.view{display:none;flex-direction:column;gap:var(--s2)}
+.view.on{display:flex}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:var(--s1);padding:var(--s1) var(--s1) calc(var(--s1) + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;max-width:160px;min-height:var(--s6);border-radius:var(--r-in);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink3)}
+nav button.on{color:var(--a)}
+
+/* Piezas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--pad-card);display:flex;flex-direction:column;gap:var(--s2)}
+.card h2{font-size:16px;font-weight:700}
+.row{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 0;min-width:0}
+.btn{min-height:var(--s6);padding:0 var(--s2);border-radius:var(--r-in);display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);font-weight:600;font-size:16px;background:var(--fill);color:var(--ink);white-space:nowrap}
+.btn:active{background:var(--line)}
+.btn.main{background:var(--a);color:#fff}
+.btn.main:active{background:var(--a-dark)}
+.btn.line{background:none;border:1px solid var(--line)}
+.btn.sm{min-height:var(--s5);font-size:14px}
+.icon-btn{width:var(--s5);height:var(--s5);border-radius:var(--r-in);display:inline-flex;align-items:center;justify-content:center;color:var(--ink3);flex:0 0 var(--s5)}
+.icon-btn:active{background:var(--fill)}
+label{display:flex;flex-direction:column;gap:var(--s1);font-size:12px;font-weight:600;color:var(--ink2)}
+input,select,textarea{width:100%;min-height:var(--s5);padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:var(--r-in);background:var(--card);font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+::placeholder{color:var(--ph)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s2)}
+.chips{display:flex;gap:var(--s1);flex-wrap:wrap}
+.chip{min-height:var(--s5);padding:0 var(--s2);border-radius:var(--r-in);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink2);background:var(--card)}
+.chip.on{background:var(--a-soft);border-color:var(--a);color:var(--a-dark)}
+
+/* Inicio */
+.hero h2{font-size:32px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+#desc{min-height:calc(var(--s6)*3);font-size:16px}
+.rec{background:var(--a-soft)!important;color:var(--a-dark)!important}
+
+/* Presupuesto */
+.total-card{flex-direction:row;align-items:center;flex-wrap:wrap}
+.total-card .big{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.total-card .big{white-space:nowrap}
+@media(max-width:560px){.total-card .big{font-size:32px}}
+.cap{display:flex;align-items:center;gap:var(--s1);padding-top:var(--s1)}
+.cap input{border:none;background:none;font-weight:800;font-size:16px;padding-left:0;text-transform:none}
+.ln{border-top:1px solid var(--line);padding-top:var(--s2);display:flex;flex-direction:column;gap:var(--s1)}
+.ln .d{min-height:var(--s5);font-size:16px;font-weight:600}
+.ln .pn{font-size:14px;color:var(--ink2)}
+.ln .f{display:grid;grid-template-columns:64px 1fr 1fr 1fr 1fr var(--s5);gap:var(--s1);align-items:end}
+.ln .f label{font-size:12px;font-weight:500;color:var(--ink3)}
+.ln .f input{padding:var(--s1);text-align:right}
+.ln .f .u{text-align:left}
+.ln .imp{min-height:var(--s5);display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.ln .f{grid-template-columns:1fr 1fr 1fr}.ln .f .del{grid-column:3;justify-self:end}}
+.tot{display:flex;flex-direction:column;gap:var(--s1);max-width:400px;margin-left:auto;width:100%}
+.tot div{display:flex;justify-content:space-between;gap:var(--s2);font-variant-numeric:tabular-nums}
+.tot .t{font-weight:800;font-size:24px;border-top:1px solid var(--line);padding-top:var(--s1)}
+.tot input{width:72px;min-height:var(--s4);padding:0 var(--s1);text-align:right}
+.tot select{width:88px;min-height:var(--s4);padding:0 var(--s1)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s2)}
+.kv div{font-size:12px;color:var(--ink3)}
+.kv b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.empty{padding:var(--s4) var(--s2);text-align:center;color:var(--ink2)}
+
+/* Listas */
+.item{display:flex;gap:var(--s2);align-items:center;padding:var(--s2) 0;border-top:1px solid var(--line);text-align:left;width:100%}
+.item:first-child{border-top:none}
+.item .t{font-weight:600}
+.item .p{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+
+/* Diálogos */
+.mod{position:fixed;inset:0;background:rgba(20,22,26,.48);z-index:60;display:none;align-items:center;justify-content:center;padding:var(--s2);overflow:auto}
+.mod.on{display:flex}
+.mod .box{background:var(--card);border-radius:var(--r-modal);padding:var(--pad-modal);width:100%;max-width:480px;display:flex;flex-direction:column;gap:var(--s2);max-height:100%;overflow:auto}
+.mod h3{font-size:24px;line-height:1.25;font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(var(--s6)*2);transform:translateX(-50%);background:var(--ink);color:#fff;padding:var(--s1) var(--s2);border-radius:var(--r-in);font-size:14px;z-index:70;display:none;width:max-content;max-width:calc(100% - var(--s4));text-align:center}
+
+/* Impresión */
+#print{display:none}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff}
+  #app,.mod,#toast{display:none!important}
+  #print{display:block;font-size:12px;color:#000}
+  #print .ph{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #2171cc;padding-bottom:16px;margin-bottom:16px}
+  #print h1{font-size:18px} #print h2{font-size:16px;margin:16px 0 8px}
+  #print table{width:100%;border-collapse:collapse}
+  #print th{text-align:left;font-size:11px;color:#555;border-bottom:1px solid #999;padding:8px}
+  #print td{padding:8px;border-bottom:1px solid #ddd;vertical-align:top}
+  #print tr.pc td{font-weight:800;background:#f1f1f1;border-bottom:none}
+  #print .pt{margin:16px 0 0 auto;width:320px}
+  #print .pt div{display:flex;justify-content:space-between;padding:4px 0}
+  #print .pt .t{font-weight:800;font-size:16px;border-top:1px solid #000;margin-top:8px;padding-top:8px}
+  #print small{color:#555}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</svg>
+
+<div id="app">
 <header>
- <div><h1>Presupuesto <span>Con-Nivel</span></h1><small>Siempre Con-Nivel S.L. · Valencia</small></div>
- <span class="pill" id="pillEstado">Nuevo</span>
+  <div class="mark">CN</div>
+  <div><h1>Presupuesto Con-Nivel</h1><p>Siempre Con-Nivel S.L. · Valencia</p></div>
+  <div class="ref" id="hdrRef"></div>
 </header>
+
 <main>
-
-<!-- ===== INICIO ===== -->
+<!-- INICIO: protagonista = describir la obra y generar -->
 <section class="view on" id="v-inicio">
- <div class="card hero">
-  <h2>Describe la obra.<br><span>El presupuesto sale solo.</span></h2>
-  <p>Escríbelo o díctalo como se lo contarías a un compañero: "baño de 5 m² completo, cambiar plato de ducha, alicatar y pintar el pasillo de 12 m²".</p>
-  <textarea id="desc" placeholder="Ej.: Reforma de cocina de 12 m², quitar azulejos, nuevo alicatado, suelo porcelánico, instalación eléctrica nueva y pintura del salón 20 m²"></textarea>
-  <div class="row" style="margin-top:10px">
-   <button class="b-mic" id="btnMic" onclick="dictar()">🎙️ Dictar</button>
-   <button class="b-yes" onclick="generar()">⚡ Generar presupuesto</button>
+  <div class="hero"><h2>Describe la obra y sale el presupuesto</h2>
+  <p class="muted">Escríbelo o díctalo como se lo contarías a un compañero. Salen tus partidas con tus precios.</p></div>
+  <textarea id="desc" placeholder="Ej.: Baño completo de 5 m², cocina de 10 m², pintar el piso de 80 m² y cambiar 4 puertas"></textarea>
+  <div class="row">
+    <button class="btn" id="btnMic" onclick="dictar()"><svg class="ic"><use href="#i-mic"/></svg><span>Dictar</span></button>
+    <button class="btn main grow" onclick="generar()"><svg class="ic"><use href="#i-zap"/></svg>Generar presupuesto</button>
   </div>
-  <div class="chips">
-   <span class="chip" onclick="plantilla('baño')">🚿 Baño completo</span>
-   <span class="chip" onclick="plantilla('cocina')">🍳 Cocina completa</span>
-   <span class="chip" onclick="plantilla('pintura')">🎨 Pintura vivienda</span>
-   <span class="chip" onclick="plantilla('suelo')">🪵 Cambio de suelo</span>
-   <span class="chip" onclick="plantilla('electricidad')">⚡ Instalación eléctrica</span>
-  </div>
- </div>
- <div class="grid">
-  <div class="tile" onclick="nuevo()"><b>➕</b>Nuevo presupuesto<small>En blanco</small></div>
-  <div class="tile" onclick="go('editor')"><b>📝</b>Presupuesto actual<small id="tileActual">Vacío</small></div>
-  <div class="tile" onclick="go('catalogo')"><b>📚</b>Catálogo<small id="tileCat"></small></div>
-  <div class="tile" onclick="go('historial')"><b>🕘</b>Historial<small id="tileHist"></small></div>
-  <div class="tile" onclick="go('ajustes')"><b>⚙️</b>Tarifas<small>42 / 39 €/h</small></div>
- </div>
+  <div class="chips" id="plantillas"></div>
+  <button class="btn line hidden" id="btnSeguir" onclick="go('editor')"></button>
 </section>
 
-<!-- ===== EDITOR ===== -->
+<!-- PRESUPUESTO: protagonista = el total -->
 <section class="view" id="v-editor">
- <div class="card">
-  <h2>Datos del presupuesto</h2>
-  <div class="row">
-   <div><label class="l">Cliente</label><input id="cli" placeholder="Nombre y apellidos"></div>
-   <div><label class="l">Teléfono</label><input id="tel" placeholder="6xx xxx xxx"></div>
+  <div class="card total-card">
+    <div class="grow"><div class="muted" id="totLbl">Total con IVA</div><div class="big" id="bigTot">0,00 €</div></div>
+    <button class="btn main" onclick="guardar()"><svg class="ic"><use href="#i-check"/></svg>Guardar</button>
+  </div>
+  <div class="card">
+    <div class="grid">
+      <label>Título<input id="tit" placeholder="Reforma de baño"></label>
+      <label>Cliente<input id="cli"></label>
+      <label>Teléfono<input id="tel" inputmode="tel"></label>
+      <label>Dirección de la obra<input id="dir"></label>
+      <label>Referencia<input id="ref"></label>
+      <label>Validez (días)<input id="val" type="number" inputmode="numeric"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div id="lines"></div>
+    <div class="empty hidden" id="vacio">Todavía no hay partidas. Genera el presupuesto desde Inicio o añádelas aquí.</div>
+    <div class="row">
+      <button class="btn sm" onclick="go('catalogo')"><svg class="ic"><use href="#i-plus"/></svg>Del catálogo</button>
+      <button class="btn sm" onclick="addLibre()"><svg class="ic"><use href="#i-plus"/></svg>Partida libre</button>
+      <button class="btn sm" onclick="addCap()"><svg class="ic"><use href="#i-plus"/></svg>Capítulo</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tot">
+      <div><span>Partidas</span><span id="tSub"></span></div>
+      <div><span>Ayudas CONNI <input id="ayu" type="number" inputmode="decimal" aria-label="Ayudas CONNI, porcentaje"> %</span><span id="tAyu"></span></div>
+      <div id="rGg" class="hidden"><span>Gastos generales y beneficio</span><span id="tGg"></span></div>
+      <div><span>Descuento <input id="dto" type="number" inputmode="decimal" aria-label="Descuento, porcentaje"> %</span><span id="tDto"></span></div>
+      <div><span>Base imponible</span><span id="tBase"></span></div>
+      <div><span>IVA <select id="iva" aria-label="Tipo de IVA"><option value="21">21 %</option><option value="10">10 %</option><option value="0">0 %</option></select></span><span id="tIva"></span></div>
+      <div class="t"><span>Total</span><span id="tTot"></span></div>
+    </div>
+    <label>Observaciones y condiciones<textarea id="obs" rows="3"></textarea></label>
+  </div>
+  <div class="card">
+    <h2>Solo para ti (no sale en el PDF)</h2>
+    <div class="kv">
+      <div>Horas oficial<b id="sHo">0</b></div><div>Horas peón<b id="sHp">0</b></div>
+      <div>Coste estimado<b id="sCoste">0 €</b></div><div>Margen<b id="sMar">–</b></div>
+    </div>
+    <p class="muted" id="sNota"></p>
   </div>
   <div class="row">
-   <div style="flex:2"><label class="l">Dirección de la obra</label><input id="dir" placeholder="Calle, nº, población"></div>
-   <div><label class="l">Nº presupuesto</label><input id="ref"></div>
+    <button class="btn sm" onclick="imprimir()"><svg class="ic"><use href="#i-print"/></svg>PDF</button>
+    <button class="btn sm" onclick="copiarResumen()"><svg class="ic"><use href="#i-copy"/></svg>Copiar resumen</button>
+    <button class="btn sm" onclick="exportCSV()"><svg class="ic"><use href="#i-down"/></svg>CSV</button>
+    <button class="btn sm" onclick="exportBC3()"><svg class="ic"><use href="#i-down"/></svg>BC3</button>
+    <button class="btn sm" onclick="nuevo()"><svg class="ic"><use href="#i-plus"/></svg>Nuevo</button>
   </div>
-  <div class="row">
-   <div style="flex:2"><label class="l">Título</label><input id="tit" placeholder="Reforma integral de baño"></div>
-   <div><label class="l">Validez (días)</label><input id="val" type="number" value="30"></div>
-  </div>
- </div>
-
- <div class="card">
-  <div class="row noprint" style="justify-content:space-between">
-   <h2 style="flex:2">Partidas</h2>
-   <button class="b-ghost b-sm" onclick="go('catalogo')">+ Del catálogo</button>
-   <button class="b-ghost b-sm" onclick="addLibre()">+ Partida libre</button>
-   <button class="b-ghost b-sm" onclick="addCap()">+ Capítulo</button>
-  </div>
-  <div style="overflow-x:auto"><table id="tabla"><thead><tr><th style="width:40%">Descripción</th><th>Ud</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-  <p class="muted" id="vacio" style="padding:20px;text-align:center">Aún no hay partidas. Genera desde la descripción o añade del catálogo.</p>
- </div>
-
- <div class="card">
-  <h2>Condiciones económicas</h2>
-  <div class="row">
-   <div><label class="l">Gastos generales %</label><input id="gg" type="number" value="13" oninput="calc()"></div>
-   <div><label class="l">Beneficio industrial %</label><input id="bi" type="number" value="6" oninput="calc()"></div>
-   <div><label class="l">Descuento %</label><input id="dto" type="number" value="0" oninput="calc()"></div>
-   <div><label class="l">IVA %</label><select id="iva" onchange="calc()"><option value="21">21 % general</option><option value="10">10 % vivienda</option><option value="0">0 % exento</option></select></div>
-  </div>
-  <div class="tot" style="margin-top:12px">
-   <div class="r"><span>Ejecución material (PEM)</span><b id="tPem">0,00 €</b></div>
-   <div class="r"><span>GG + BI</span><b id="tGgbi">0,00 €</b></div>
-   <div class="r" id="rDto"><span>Descuento</span><b id="tDto">0,00 €</b></div>
-   <div class="r"><span>Base imponible</span><b id="tBase">0,00 €</b></div>
-   <div class="r"><span>IVA</span><b id="tIva">0,00 €</b></div>
-   <div class="r f"><span>TOTAL</span><span class="big" id="tTot">0,00 €</span></div>
-  </div>
-  <div class="stat"><div><b id="sHoras">0</b><span>Horas estimadas</span></div><div><b id="sDias">0</b><span>Días (2 personas)</span></div><div><b id="sMat">0 €</b><span>Materiales aprox.</span></div></div>
- </div>
-
- <div class="card">
-  <h2>Observaciones</h2>
-  <textarea id="obs" style="min-height:80px">Precios válidos según mediciones sobre plano; se ajustarán con mediciones en obra. No incluye licencias ni tasas municipales. Forma de pago: 40 % al inicio, 40 % a mitad de obra, 20 % a la entrega.</textarea>
- </div>
-
- <div class="row noprint">
-  <button class="b-yes" onclick="guardar()">💾 Guardar</button>
-  <button class="b-dark" onclick="imprimir()">🖨️ PDF</button>
-  <button class="b-ghost" onclick="exportBC3()">BC3</button>
-  <button class="b-ghost" onclick="exportCSV()">CSV</button>
-  <button class="b-red" onclick="nuevo()">Nuevo</button>
- </div>
 </section>
 
-<!-- ===== CATÁLOGO ===== -->
+<!-- CATÁLOGO: protagonista = el buscador -->
 <section class="view" id="v-catalogo">
- <div class="card">
-  <h2>Catálogo de partidas</h2>
-  <p class="muted">Precios base CYPE Valencia + 2 % CDC. Toca una partida para añadirla al presupuesto actual.</p>
-  <input id="buscar" placeholder="Buscar: alicatado, plato ducha, punto de luz…" oninput="renderCat()" style="margin:10px 0">
-  <div class="row" id="capFiltros"></div>
-  <div class="cat-list" id="catList"></div>
- </div>
+  <label>Buscar partida
+    <input id="buscar" type="search" placeholder="alicatado, punto de agua, puerta…" oninput="renderCat()">
+  </label>
+  <div class="chips" id="capFiltros"></div>
+  <div class="card"><div id="catList"></div></div>
+  <div class="row"><button class="btn sm" onclick="editPartida()"><svg class="ic"><use href="#i-plus"/></svg>Nueva partida</button>
+  <span class="muted" id="catInfo"></span></div>
 </section>
 
-<!-- ===== HISTORIAL ===== -->
+<!-- HISTORIAL -->
 <section class="view" id="v-historial">
- <div class="card">
-  <h2>Historial de presupuestos</h2>
-  <div id="histList"></div>
- </div>
+  <div class="card"><h2>Presupuestos guardados</h2><div id="histList"></div></div>
 </section>
 
-<!-- ===== AJUSTES ===== -->
+<!-- AJUSTES -->
 <section class="view" id="v-ajustes">
- <div class="card">
-  <h2>Tarifas y empresa</h2>
-  <div class="row">
-   <div><label class="l">Oficial 1ª €/h</label><input id="hOf" type="number" value="42" onchange="saveCfg()"></div>
-   <div><label class="l">Peón €/h</label><input id="hPe" type="number" value="39" onchange="saveCfg()"></div>
-   <div><label class="l">CDC %</label><input id="cdc" type="number" value="2" onchange="saveCfg()"></div>
+  <div class="card"><h2>Datos de la empresa</h2>
+    <div class="grid">
+      <label>Nombre<input id="emp"></label><label>NIF<input id="nif"></label>
+      <label>Dirección<input id="empDir"></label><label>Teléfono<input id="empTel"></label>
+      <label>Correo<input id="empMail"></label>
+    </div></div>
+  <div class="card"><h2>Cálculo</h2>
+    <div class="grid">
+      <label>Coste hora oficial (€)<input id="hOf" type="number" inputmode="decimal" step="0.5"></label>
+      <label>Coste hora peón (€)<input id="hPe" type="number" inputmode="decimal" step="0.5"></label>
+      <label>Ayudas CONNI por defecto (%)<input id="ayuDef" type="number" inputmode="decimal"></label>
+      <label>IVA por defecto<select id="ivaDef"><option value="21">21 %</option><option value="10">10 %</option></select></label>
+      <label>Altura de pared (m)<input id="alt" type="number" inputmode="decimal" step="0.1"></label>
+    </div>
+    <label>Observaciones por defecto<textarea id="obsDef" rows="3"></textarea></label>
+    <button class="btn main" onclick="saveCfg()"><svg class="ic"><use href="#i-check"/></svg>Guardar ajustes</button>
   </div>
-  <div class="row">
-   <div><label class="l">Empresa</label><input id="emp" value="Siempre Con-Nivel S.L." onchange="saveCfg()"></div>
-   <div><label class="l">NIF</label><input id="nif" value="B44635605" onchange="saveCfg()"></div>
+  <div class="card"><h2>Copia de seguridad</h2>
+    <p class="muted">El iPad y el PC guardan por separado. Exporta la copia en uno e impórtala en el otro para tener los mismos presupuestos.</p>
+    <div class="row">
+      <button class="btn sm" onclick="backup()"><svg class="ic"><use href="#i-down"/></svg>Exportar copia</button>
+      <button class="btn sm" onclick="document.getElementById('fileImp').click()"><svg class="ic"><use href="#i-up"/></svg>Importar copia</button>
+      <input type="file" id="fileImp" accept=".json,application/json" class="hidden" onchange="importar(this)">
+    </div>
   </div>
-  <div class="row">
-   <div><label class="l">Teléfono empresa</label><input id="empTel" onchange="saveCfg()"></div>
-   <div><label class="l">Email</label><input id="empMail" onchange="saveCfg()"></div>
-  </div>
-  <p class="muted" style="margin-top:12px">Todo se guarda en este dispositivo (Safari, sin conexión). Para instalar como app: Compartir → Añadir a pantalla de inicio.</p>
-  <div class="row" style="margin-top:12px"><button class="b-ghost" onclick="backup()">Exportar copia (JSON)</button><button class="b-red" onclick="borrarTodo()">Borrar todo</button></div>
- </div>
 </section>
-
-<!-- ===== PDF ===== -->
-<section id="print"></section>
 </main>
 
 <nav>
- <button class="on" data-v="inicio" onclick="go('inicio')"><b>⚡</b>Inicio</button>
- <button data-v="editor" onclick="go('editor')"><b>📝</b>Presupuesto</button>
- <button data-v="catalogo" onclick="go('catalogo')"><b>📚</b>Catálogo</button>
- <button data-v="historial" onclick="go('historial')"><b>🕘</b>Historial</button>
- <button data-v="ajustes" onclick="go('ajustes')"><b>⚙️</b>Tarifas</button>
+  <button data-v="inicio" class="on" onclick="go('inicio')"><svg class="ic"><use href="#i-home"/></svg>Inicio</button>
+  <button data-v="editor" onclick="go('editor')"><svg class="ic"><use href="#i-file"/></svg>Presupuesto</button>
+  <button data-v="catalogo" onclick="go('catalogo')"><svg class="ic"><use href="#i-list"/></svg>Catálogo</button>
+  <button data-v="historial" onclick="go('historial')"><svg class="ic"><use href="#i-clock"/></svg>Historial</button>
+  <button data-v="ajustes" onclick="go('ajustes')"><svg class="ic"><use href="#i-set"/></svg>Ajustes</button>
 </nav>
-<div class="toast" id="toast"></div>
-<div class="mod" id="mod"><div class="box"><h3 id="modT"></h3><p id="modP"></p><input id="modI" class="hidden" style="margin-bottom:14px"><div class="row"><button class="b-ghost" id="modNo">Cancelar</button><button class="b-yes" id="modOk">Aceptar</button></div></div></div>
+</div>
+
+<div class="mod" id="mod"><div class="box">
+  <h3 id="modT"></h3><p class="muted" id="modP"></p><input id="modI" class="hidden">
+  <div class="row"><button class="btn grow" id="modNo">Cancelar</button><button class="btn main grow" id="modOk">Aceptar</button></div>
+</div></div>
+
+<div class="mod" id="modPart"><div class="box">
+  <h3 id="mpT">Partida</h3>
+  <label>Estancia<select id="mpEst"></select></label>
+  <label>Nombre de la partida<textarea id="mpD" rows="2"></textarea></label>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+    <label>Ud<input id="mpU"></label>
+    <label>Partida (€)<input id="mpP" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Producto (€)<input id="mpE" type="number" inputmode="decimal" step="0.01"></label>
+  </div>
+  <label>Producto habitual<input id="mpProd"></label>
+  <div class="row"><button class="btn grow" onclick="cerrarPart()">Cancelar</button><button class="btn main grow" onclick="guardarPart()">Guardar</button></div>
+  <button class="btn sm line hidden" id="mpReset" onclick="resetPart()">Volver al precio de la base</button>
+</div></div>
+
+<div id="toast" role="status"></div>
+<div id="print"></div>
+
 <script>
-// ===================== CATÁLOGO (precios base referencia CYPE Valencia, sin CDC) =====================
-// campos: c=código, cap=capítulo, d=descripción, u=unidad, p=precio base €/ud, h=horas totales/ud (of+peón), m=materiales €/ud, k=palabras clave
-const CAT=[
-// DEMOLICIONES
-{c:"DEM01",cap:"Demoliciones",d:"Demolición de alicatado cerámico con martillo eléctrico, incluso retirada de escombro a contenedor",u:"m²",p:9.8,h:0.45,m:0.6,k:"azulejo picar"},
-{c:"DEM02",cap:"Demoliciones",d:"Demolición de pavimento cerámico y rodapié, incluso retirada de escombro",u:"m²",p:11.2,h:0.5,m:0.7,k:"levantar solado"},
-{c:"DEM03",cap:"Demoliciones",d:"Demolición de tabique de ladrillo hueco, incluso retirada de escombro",u:"m²",p:12.5,h:0.55,m:0.8,k:"tirar derribar"},
-{c:"DEM04",cap:"Demoliciones",d:"Desmontaje de sanitarios (inodoro, lavabo, bidé, bañera o plato) con retirada",u:"ud",p:38,h:1.5,m:0,k:"sanitarios bañera desmontar"},
-{c:"DEM05",cap:"Demoliciones",d:"Desmontaje de mobiliario de cocina y electrodomésticos, con retirada",u:"ml",p:22,h:0.9,m:0,k:"desmontar muebles"},
-{c:"DEM06",cap:"Demoliciones",d:"Levantado de carpintería interior (puerta y marco) con retirada",u:"ud",p:28,h:1.1,m:0,k:"levantar carpinteria"},
-{c:"DEM07",cap:"Demoliciones",d:"Contenedor de escombros 5 m³ con transporte y canon de vertedero",u:"ud",p:210,h:0,m:210,k:"contenedor escombro saca"},
-// ALBAÑILERÍA
-{c:"ALB01",cap:"Albañilería",d:"Tabique de ladrillo cerámico hueco doble 7 cm, tomado con mortero",u:"m²",p:34,h:0.9,m:11,k:"tabique ladrillo"},
-{c:"ALB02",cap:"Albañilería",d:"Tabique de placa de yeso laminado 15+70+15 con aislamiento de lana mineral",u:"m²",p:48,h:0.85,m:22,k:"pladur tabique yeso laminado"},
-{c:"ALB03",cap:"Albañilería",d:"Enfoscado maestreado de mortero de cemento en paramentos verticales",u:"m²",p:18.5,h:0.55,m:4.5,k:"enfoscar enfoscado mortero"},
-{c:"ALB04",cap:"Albañilería",d:"Guarnecido y enlucido de yeso a buena vista en paramentos",u:"m²",p:14.8,h:0.42,m:2.8,k:"enlucir yeso enlucido guarnecido"},
-{c:"ALB05",cap:"Albañilería",d:"Recrecido de mortero autonivelante 3-5 cm para recibir pavimento",u:"m²",p:16,h:0.3,m:7.5,k:"recrecido nivelar suelo autonivelante"},
-{c:"ALB06",cap:"Albañilería",d:"Formación de rozas para instalaciones y posterior tapado",u:"ml",p:9.5,h:0.3,m:1,k:"rozas regatas"},
-{c:"ALB07",cap:"Albañilería",d:"Ayudas de albañilería a instalaciones (fontanería, electricidad, climatización)",u:"ud",p:180,h:5,m:25,k:"ayudas albañileria"},
-{c:"ALB08",cap:"Albañilería",d:"Falso techo continuo de placa de yeso laminado 13 mm sobre estructura",u:"m²",p:32,h:0.6,m:13,k:"falso techo pladur techo"},
-// ALICATADOS Y SOLADOS
-{c:"REV01",cap:"Revestimientos",d:"Alicatado con azulejo cerámico 30x60 (material 18 €/m²) con adhesivo C2, rejuntado",u:"m²",p:44,h:0.75,m:22,k:"alicatar alicatado"},
-{c:"REV02",cap:"Revestimientos",d:"Alicatado con gres porcelánico gran formato 60x120 (material 30 €/m²) con adhesivo C2TE S1",u:"m²",p:62,h:0.95,m:36,k:"porcelanico gran formato alicatado"},
-{c:"REV03",cap:"Revestimientos",d:"Solado de gres porcelánico 60x60 (material 22 €/m²) sobre adhesivo, rejuntado",u:"m²",p:48,h:0.7,m:27,k:"porcelanico gres"},
-{c:"REV04",cap:"Revestimientos",d:"Pavimento laminado AC4 8 mm sobre lámina de polietileno, incluso rodapié",u:"m²",p:32,h:0.35,m:18,k:"parquet laminado suelo tarima"},
-{c:"REV05",cap:"Revestimientos",d:"Pavimento vinílico SPC clic 5 mm con base acústica, incluso rodapié",u:"m²",p:38,h:0.35,m:24,k:"vinilico spc suelo"},
-{c:"REV06",cap:"Revestimientos",d:"Rodapié cerámico o MDF lacado 7 cm",u:"ml",p:9.5,h:0.15,m:4,k:"rodapie zocalo"},
-{c:"REV07",cap:"Revestimientos",d:"Microcemento bicapa en paramentos o suelos, sellado poliuretano",u:"m²",p:85,h:1.2,m:35,k:"microcemento"},
-// FONTANERÍA
-{c:"FON01",cap:"Fontanería",d:"Instalación interior de fontanería para baño completo en PEX/multicapa, con llaves de corte",u:"ud",p:680,h:12,m:190,k:"fontaneria tuberias"},
-{c:"FON02",cap:"Fontanería",d:"Instalación de fontanería para cocina (fregadero, lavavajillas, lavadora) en multicapa",u:"ud",p:420,h:8,m:110,k:"fregadero"},
-{c:"FON03",cap:"Fontanería",d:"Red de desagües en PVC para baño con conexión a bajante",u:"ud",p:320,h:6,m:80,k:"desague evacuacion pvc"},
-{c:"FON04",cap:"Fontanería",d:"Plato de ducha de resina extraplano 80x120 con válvula, instalado",u:"ud",p:395,h:3.5,m:250,k:"plato ducha"},
-{c:"FON05",cap:"Fontanería",d:"Mampara de ducha fija de vidrio templado 8 mm, instalada",u:"ud",p:340,h:1.5,m:275,k:"mampara"},
-{c:"FON06",cap:"Fontanería",d:"Inodoro suspendido con cisterna empotrada y pulsador, instalado",u:"ud",p:520,h:4,m:360,k:"inodoro suspendido wc vater"},
-{c:"FON07",cap:"Fontanería",d:"Inodoro de tanque bajo con asiento amortiguado, instalado",u:"ud",p:260,h:2,m:180,k:"inodoro tanque bajo wc"},
-{c:"FON08",cap:"Fontanería",d:"Mueble de baño 80 cm con lavabo cerámico y espejo, instalado",u:"ud",p:480,h:2.5,m:370,k:"mueble baño lavabo espejo"},
-{c:"FON09",cap:"Fontanería",d:"Grifería monomando (lavabo, ducha termostática y bidé), instalada",u:"ud",p:290,h:2,m:210,k:"griferia grifo termostatica"},
-{c:"FON10",cap:"Fontanería",d:"Fregadero de acero inoxidable 1 seno y grifería monomando, instalado",u:"ud",p:240,h:2,m:170,k:"fregadero grifo cocina"},
-{c:"FON11",cap:"Fontanería",d:"Termo eléctrico 80 l instalado con válvula y latiguillos",u:"ud",p:380,h:3,m:260,k:"termo calentador agua caliente"},
-// ELECTRICIDAD
-{c:"ELE01",cap:"Electricidad",d:"Instalación eléctrica completa de vivienda (hasta 90 m²), grado de electrificación elevado, con cuadro y boletín",u:"ud",p:3900,h:70,m:1150,k:"cableado boletin electrificacion"},
-{c:"ELE02",cap:"Electricidad",d:"Cuadro general de mando y protección con ICP, IGA, diferenciales y PIAs, instalado",u:"ud",p:480,h:5,m:280,k:"cuadro electrico diferencial"},
-{c:"ELE03",cap:"Electricidad",d:"Punto de luz sencillo, con cableado, mecanismo y caja",u:"ud",p:48,h:0.8,m:14,k:"punto de luz luz interruptor"},
-{c:"ELE04",cap:"Electricidad",d:"Punto de luz conmutado, con cableado y mecanismos",u:"ud",p:68,h:1.1,m:22,k:"conmutado"},
-{c:"ELE05",cap:"Electricidad",d:"Toma de corriente 16 A schuko, con cableado y mecanismo",u:"ud",p:42,h:0.7,m:12,k:"enchufe toma corriente"},
-{c:"ELE06",cap:"Electricidad",d:"Toma de corriente 25 A para cocina/horno, con cableado",u:"ud",p:78,h:1.1,m:28,k:"horno vitroceramica"},
-{c:"ELE07",cap:"Electricidad",d:"Instalación eléctrica de baño (4 puntos luz, 2 tomas, con protección)",u:"ud",p:320,h:5,m:95,k:"electricidad"},
-{c:"ELE08",cap:"Electricidad",d:"Instalación eléctrica de cocina (6 puntos luz, 8 tomas, tomas horno/vitro)",u:"ud",p:620,h:10,m:190,k:"cocina"},
-{c:"ELE09",cap:"Electricidad",d:"Downlight LED empotrado 18 W, instalado",u:"ud",p:38,h:0.35,m:18,k:"downlight foco led"},
-{c:"ELE10",cap:"Electricidad",d:"Toma de TV / datos RJ45 con cableado",u:"ud",p:55,h:0.8,m:18,k:"tv datos rj45 antena"},
-// PINTURA
-{c:"PIN01",cap:"Pintura",d:"Pintura plástica lisa mate en paramentos verticales y horizontales, 2 manos sobre imprimación",u:"m²",p:7.2,h:0.16,m:1.4,k:"pintar pintura"},
-{c:"PIN02",cap:"Pintura",d:"Alisado de paredes con gotelé (plaste + lijado) previo a pintura",u:"m²",p:11.5,h:0.32,m:1.8,k:"alisar gotele quitar gotele"},
-{c:"PIN03",cap:"Pintura",d:"Esmalte al agua en carpintería de madera (puertas y marcos), 2 manos",u:"ud",p:95,h:2.2,m:14,k:"lacar esmalte"},
-{c:"PIN04",cap:"Pintura",d:"Pintura antihumedad / antimoho en baño o cocina",u:"m²",p:9.5,h:0.18,m:2.6,k:"antihumedad antimoho"},
-// CARPINTERÍA
-{c:"CAR01",cap:"Carpintería",d:"Puerta de paso lacada blanca 72,5 cm con marco, tapajuntas, herrajes y manilla, colocada",u:"ud",p:310,h:2.5,m:210,k:"puerta lacada"},
-{c:"CAR02",cap:"Carpintería",d:"Puerta corredera oculta con armazón (casoneto) y hoja lacada, colocada",u:"ud",p:640,h:5,m:420,k:"corredera casoneto"},
-{c:"CAR03",cap:"Carpintería",d:"Puerta blindada de entrada con cerradura de seguridad, colocada",u:"ud",p:980,h:4,m:800,k:"blindada acorazada"},
-{c:"CAR04",cap:"Carpintería",d:"Frente de armario empotrado corredero lacado, 2 hojas, hasta 2,50 m",u:"ud",p:720,h:4,m:520,k:"armario empotrado frente"},
-{c:"CAR05",cap:"Carpintería",d:"Ventana PVC oscilobatiente 120x120 con doble acristalamiento 4/16/4 bajo emisivo y persiana",u:"ud",p:690,h:3.5,m:520,k:"ventana pvc oscilobatiente persiana"},
-{c:"CAR06",cap:"Carpintería",d:"Ventana de aluminio RPT corredera 150x120 con doble acristalamiento",u:"ud",p:640,h:3.5,m:480,k:"ventana aluminio corredera"},
-// COCINA
-{c:"COC01",cap:"Cocina",d:"Mobiliario de cocina laminado (muebles altos y bajos) con herrajes, suministro y montaje",u:"ml",p:520,h:3,m:400,k:"muebles mobiliario"},
-{c:"COC02",cap:"Cocina",d:"Encimera de cuarzo compacto 2 cm con canto pulido y hueco de fregadero",u:"ml",p:290,h:1,m:240,k:"encimera cuarzo silestone"},
-{c:"COC03",cap:"Cocina",d:"Encimera de laminado postformado 3,8 cm",u:"ml",p:95,h:0.8,m:60,k:"encimera laminada"},
-{c:"COC04",cap:"Cocina",d:"Campana extractora decorativa 60/90 cm con salida de humos, instalada",u:"ud",p:320,h:2.5,m:220,k:"campana extractora humos"},
-// CLIMATIZACIÓN
-{c:"CLI01",cap:"Climatización",d:"Split de aire acondicionado 3.000 frig. inverter, con preinstalación hasta 5 m, instalado",u:"ud",p:1150,h:6,m:820,k:"aire acondicionado split"},
-{c:"CLI02",cap:"Climatización",d:"Preinstalación de aire acondicionado (tubería frigorífica, desagüe y línea eléctrica)",u:"ud",p:380,h:5,m:120,k:"preinstalacion aire"},
-// VARIOS
-{c:"VAR01",cap:"Varios",d:"Limpieza final de obra y retirada de restos",u:"m²",p:4.8,h:0.12,m:0.4,k:"limpieza final"},
-{c:"VAR02",cap:"Varios",d:"Protección de suelos y mobiliario durante la obra (plástico y cartón)",u:"m²",p:2.6,h:0.06,m:0.9,k:"proteccion suelos plastico"},
-{c:"VAR03",cap:"Varios",d:"Medios auxiliares y transporte de materiales a obra",u:"ud",p:150,h:2,m:60,k:"transporte medios auxiliares"},
-];
-const CAPS=[...new Set(CAT.map(x=>x.cap))];
+// ===================== CATÁLOGO: Base de partidas CON-NIVEL (30/12/2026) =====================
+// [id, estancia, partida, ud, precio partida €, producto €, producto habitual, h oficial, h peón, material desglose €, nota]
+// horas/material = null cuando la base todavía no tiene desglose
+const BASE=[
+["C01","Cocina","Derribo de mobiliario cocina","m",46,0,"",null,null,null,""],
+["C02","Cocina","Desmontaje grifería en cocina","ud",34.54,0,"",0.744,0,0,""],
+["C03","Cocina","Desmontaje fregadero","ud",40,0,"",null,null,null,""],
+["C04","Cocina","Derribo de encimera","m",30.63,0,"",null,null,null,""],
+["C05","Cocina","Demolición de alicatado en paramentos","m²",17.02,0,"",0,0.517,0,""],
+["C06","Cocina","Colocación de falso techo <3m","m²",22.04,16,"Sistema de falso techo continuo de placa de yeso",0.206,0.206,0,""],
+["C07","Cocina","Enfoscado <3m","m²",24.5,0,"",0.424,0.301,1.29,""],
+["C08","Cocina","Alicatado <3m","m²",45,14.41,"Azulejo pasta blanca 30x90 cm blanco",0,0,30,"Precio fijo"],
+["C09","Cocina","Instalación de saneamiento para cocina","ud",300,0,"",2.6,1.2,34,""],
+["C10","Cocina","Instalación de fontanería para cocina (por toma)","ud",40,180,"Tubería multicapa",1.5,0.5,20,"Precio fijo 220 por toma"],
+["C11","Cocina","Instalación de muebles de cocina","m",298.82,913.92,"Mobiliario de cocina lineal de aglomerado",null,null,null,""],
+["C12","Cocina","Colocación de encimera","m",140,285.63,"Encimera de 2 cm",null,null,null,""],
+["C13","Cocina","Colocación de fregadero","ud",87,127.14,"Fregadero 1 seno de acero inox",0.764,0.587,18.02,""],
+["C14","Cocina","Montaje de grifería monomando fregadero","ud",45,64.62,"Grifo de cocina monomando caño alto",0.566,0,1.4,""],
+["C15","Cocina","Colocación de campana extractora","ud",65,242.86,"Campana extractora horizontal extraíble",0.216,0.216,7.68,""],
+["C16","Cocina","Colocación de placa de cocción","ud",65,350,"Placa vitrocerámica 60x60 cm",null,null,null,""],
+["C17","Cocina","Instalación de lavavajillas","ud",50,340.8,"Lavavajillas integrable EVVO Di.2",null,null,null,""],
+["C18","Cocina","Colocación foco/aplique (cocina)","ud",19.35,17.32,"Foco empotrado LED redondo 6000k",0.215,0.215,0,""],
+["C19","Cocina","Derribo tabiques interiores y/o paredes","m²",22.14,1,"Demolición de pared de partición",0,0.531,0,"Apertura de cocina al salón"],
+["C20","Cocina","Enlucido de remates tras demolición","ud",460,0,"",null,null,null,"Apertura de cocina al salón"],
+["B01","Baño","Desmontaje de grifería","ud",17,0,"",0.744,0,0,""],
+["B02","Baño","Desmontaje de aparatos sanitarios","ud",50,0,"",2.084,2.282,1.7,""],
+["B03","Baño","Desmontaje de bañera","ud",95,0,"",null,null,null,""],
+["B04","Baño","Derribo de alicatado","m²",17.02,0,"",0,0.517,0,""],
+["B05","Baño","Derribo de suelo","m²",27.14,0,"",0,0.615,0,""],
+["B06","Baño","Capa de nivelación interior","m²",35.26,0,"",0.059,0.238,5.51,"Precio fijo"],
+["B07","Baño","Pavimento de baldosa","m²",52,14.92,"Suelo porcelánico 60x60 cm",0,0,30,"Precio fijo"],
+["B08","Baño","Colocación de falso techo <3m (baño)","m²",43.61,16.36,"Sistema de falso techo continuo de placa de yeso",0.206,0.206,0,""],
+["B09","Baño","Saneamiento de baño","ud",348.5,0,"",3.9,1.8,51,"3 desagües"],
+["B10","Baño","Fontanería de baño (por punto de agua)","ud",220,0,"",2,0.5,25,"Precio fijo"],
+["B11","Baño","Electribaño","Pa",277,0,"",2.535,2.535,117.4,"Precio fijo (3 puntos)"],
+["B12","Baño","Enfoscado <3m (baño)","m²",28,0,"",0.424,0.301,1.29,""],
+["B13","Baño","Alicatado <3m (baño)","m²",45,14.41,"Azulejo cerámico pasta blanca",0,0,30,"Precio fijo"],
+["B14","Baño","Instalación de inodoro","ud",140,175.2,"Pack WC Sensea Studio",0.815,0.544,43.87,""],
+["B15","Baño","Instalación de mueble de lavabo","ud",120,294.41,"Lavabo de encimera 81 cm con mueble",0.815,0.544,20,""],
+["B16","Baño","Montaje de grifería monomando lavabo","ud",35,38.21,"Grifo de lavabo Strohm Teka Ethika",0.566,0,1.4,""],
+["B17","Baño","Suministro y colocación de espejo","ud",48,102.26,"Espejo de baño con luz LED",null,null,null,""],
+["B18","Baño","Instalación de plato de ducha","ud",168,259.46,"Plato de ducha Remix 160x70 cm",1.246,0,0.27,"Plato del cliente: 140,00 fijo"],
+["B19","Baño","Instalación de mampara","ud",120,134.99,"Mampara de ducha panel fijo",1.237,1.237,2,""],
+["B20","Baño","Montaje de grifería monomando para ducha","ud",35,169.46,"Grifo de ducha monomando",0.566,0,1.4,""],
+["B21","Baño","Extractor para baño","ud",45.61,122.86,"Extractor S&P Silent",0.216,0.216,0,""],
+["B22","Baño","Colocación foco/aplique","ud",27,13.54,"Foco downlight Inspire LED",0.215,0.215,0,""],
+["L01","Lavandería","Saneamiento de lavandería","ud",219.03,0,"",null,null,null,""],
+["L02","Lavandería","Termo eléctrico de 80 L","ud",150,273.75,"Termo eléctrico 80 litros",0.859,0.859,0,""],
+["L03","Lavandería","Punto de agua","ud",220,0,"",2,0.5,25,"Precio fijo"],
+["L04","Lavandería","Remates de yeso y enlucidos","ud",186.84,0,"",null,null,null,"Remate de hueco de puerta"],
+["V01","Vivienda","Demolición de rodapiés","m",6,0,"",0,0.074,0,""],
+["V02","Vivienda","Levantado de puerta","Pa",40,0,"",0,0.4,0,""],
+["V03","Vivienda","Desmontaje de ventanas","ud",47.78,0,"",null,null,null,""],
+["V04","Vivienda","Demolición de armario empotrado","ud",165.24,0,"",null,null,115.67,""],
+["V05","Vivienda","Derribo falso techo yeso o escayola","m²",10.67,0,"",0,0.394,0,""],
+["V06","Vivienda","Puerta de paso","ud",150,317.11,"Puerta de paso lacada en blanco",1.076,0.538,0,""],
+["V07","Vivienda","Ventana corredera de PVC con persiana","m²",441.41,674.45,"Ventana 2 hojas serie Slide PVC",null,null,null,""],
+["V08","Vivienda","Colocar parqué laminado en suelo","m²",22.45,15.7,"Suelo laminado",0.119,0.095,0,""],
+["V09","Vivienda","Regularización de soporte con mortero autonivelante (3-5 mm)","m²",35.26,0,"",0.1,0.12,9.12,"Precio fijo"],
+["V10","Vivienda","Instalación de rodapié","m",17.24,0,"",null,null,null,""],
+["V11","Vivienda","Alisado de paredes CONNI","m²",17.17,0,"",null,null,null,""],
+["V12","Vivienda","Pintura plástica sobre paramento interior de yeso o escayola","m²",8.9,1,"Pintura Tkrom TK-200 Oceanic",0.11,0.11,1,""],
+["I01","Instalaciones","Instalación eléctrica completa de vivienda","Pa",4607.71,0,"",null,null,null,""],
+["I02","Instalaciones","Apertura de rozas","m",13.43,0,"",null,null,null,""],
+["I03","Instalaciones","Derivación individual de vivienda","ud",1794.07,0,"",null,null,null,""],
+["I04","Instalaciones","Boletín eléctrico","ud",240.26,0,"",null,null,null,""],
+["I05","Instalaciones","Aire acondicionado multisplit 3x1","ud",1350,1870.8,"Aire acondicionado Haier 3x1",null,null,null,""],
+["G01","Gestión","Gestión de residuos de obra","ud",190,0,"Partida de gestión de residuos",null,null,null,"El importe del producto va según la obra"],
+["G03","Gestión","Plataforma elevadora para material y escombro","d",428.57,0,"",0,0,300,"Media jornada por día"]
+].map(r=>({c:r[0],est:r[1],d:r[2],u:r[3],p:r[4],e:r[5],prod:r[6],ho:r[7],hp:r[8],m:r[9],n:r[10]}));
+const ESTS=["Cocina","Baño","Lavandería","Vivienda","Instalaciones","Gestión","Otros"];
 
-// ===================== PLANTILLAS POR ESTANCIA =====================
-// fn recibe {a: área suelo m², ml: perímetro, w: paredes m²}
-const PLANT={
- baño:{tit:"Reforma integral de baño",def:5,items:a=>[["DEM04",4],["DEM01",a.w],["DEM02",a.a],["DEM07",1],["FON03",1],["FON01",1],["ELE07",1],["ALB06",12],["ALB03",a.w],["ALB05",a.a],["REV01",a.w],["REV03",a.a],["FON04",1],["FON05",1],["FON06",1],["FON08",1],["FON09",1],["ALB08",a.a],["ELE09",4],["CAR01",1],["PIN01",a.a],["VAR01",a.a]]},
- cocina:{tit:"Reforma integral de cocina",def:10,items:a=>[["DEM05",Math.max(3,+(a.ml*0.45).toFixed(1))],["DEM01",a.w],["DEM02",a.a],["DEM07",1],["FON02",1],["ELE08",1],["ALB06",20],["ALB03",a.w],["ALB05",a.a],["REV01",a.w*0.6],["REV03",a.a],["COC01",Math.max(3,+(a.ml*0.45).toFixed(1))],["COC02",Math.max(3,+(a.ml*0.45).toFixed(1))],["FON10",1],["COC04",1],["ALB08",a.a],["ELE09",5],["PIN01",a.a+a.w*0.4],["VAR01",a.a]]},
- pintura:{tit:"Pintura de vivienda",def:80,items:a=>[["VAR02",a.a],["PIN01",a.a*3.4],["VAR01",a.a]]},
- suelo:{tit:"Sustitución de pavimento",def:60,items:a=>[["DEM02",a.a],["DEM07",1],["ALB05",a.a],["REV04",a.a],["VAR01",a.a]]},
- electricidad:{tit:"Renovación de instalación eléctrica",def:80,items:a=>[["ELE01",1],["ALB06",60],["ALB07",1],["PIN01",a.a*0.5],["VAR01",a.a]]},
- salon:{tit:"Reforma de salón",def:20,items:a=>[["DEM02",a.a],["ALB05",a.a],["REV04",a.a],["PIN02",a.w],["PIN01",a.a+a.w],["ELE03",2],["ELE05",6],["VAR01",a.a]]},
- dormitorio:{tit:"Reforma de dormitorio",def:12,items:a=>[["DEM02",a.a],["REV04",a.a],["PIN01",a.a+a.w],["ELE04",1],["ELE05",4],["CAR01",1],["VAR01",a.a]]},
-};
-const geo=a=>{const l=Math.sqrt(a);const ml=4*l;return{a,ml,w:ml*2.6}};
+// ===================== ALMACÉN =====================
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const CFG_DEF={emp:"Siempre Con-Nivel S.L.",nif:"B23953078",empDir:"Josep Bea i Izquierdo 8 (Dcha), 46015 Valencia",empTel:"619 835 713",empMail:"",hOf:32.5,hPe:30.5,ayuDef:8,ivaDef:21,alt:2.5,obsDef:""};
+let CFG=Object.assign({},CFG_DEF,store.get("cn_cfg2",{}));
+let CATX=store.get("cn_cat",{over:{},extra:[]});
+let CAT=[];
+function buildCat(){CAT=BASE.map(b=>Object.assign({},b,CATX.over[b.c]||{},{mod:!!CATX.over[b.c]})).concat(CATX.extra.map(x=>Object.assign({ho:null,hp:null,m:null,n:"",propia:true},x)))}
+const cat=c=>CAT.find(x=>x.c===c);
+let P=null;
 
-// ===================== MOTOR DE INTERPRETACIÓN (offline) =====================
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function interpretar(txt){
- const t=norm(txt).replace(/,/g,".");
- const out=[];let titulo="";
- // 1) estancias con área: "baño de 5 m2", "cocina 12 metros"
- const est={baño:/ba[nñ]o|aseo/,cocina:/cocina/,salon:/salon|comedor/,dormitorio:/dormitorio|habitacion/,pintura:/pint(ar|ura) (de )?(la )?(vivienda|piso|casa|todo)/,suelo:/(cambi|pon|coloc|sustitu)\w* (el )?(suelo|parquet|tarima|pavimento)/,electricidad:/instalacion electrica|electricidad (nueva|completa)|cablead/};
- const usados=new Set();
- for(const k in est){
-  const m=t.match(est[k]);if(!m)continue;
-  // buscar número cerca (hasta 25 chars después)
-  const seg=t.slice(m.index,m.index+40);
-  const n=seg.match(/(\d+(\.\d+)?)\s*(m2|m²|metros|m\b)/);
-  const area=n?parseFloat(n[1]):PLANT[k].def;
-  const g=geo(area);
-  titulo=titulo||PLANT[k].tit;
-  PLANT[k].items(g).forEach(([c,q])=>{if(!usados.has(c)){usados.add(c);out.push({c,q:+q.toFixed(2),capSrc:PLANT[k].tit})}});
- }
- // 2) partidas sueltas por palabra clave completa (con plural): "3 puntos de luz", "2 puertas", "mampara"
- CAT.forEach(p=>{
-  if(usados.has(p.c))return;
-  const keys=p.k.split(" ").filter(w=>w.length>3);
-  let q=1,hit=false;
-  for(const w of keys){const re=new RegExp("\\b"+w+"(?:s|es)?\\b");const m=re.exec(t);if(!m)continue;hit=true;
-   const pre=t.slice(Math.max(0,m.index-16),m.index);const nums=[...pre.matchAll(/(\d+(?:\.\d+)?)\s*([a-z²]*)/g)].filter(x=>!/^(m2|m²|metro|ml)/.test(x[2]));
-   if(nums.length)q=parseFloat(nums[nums.length-1][1]);break}
-  if(!hit)return;
-  if(p.u==="m²"&&q===1)q=10;
-  usados.add(p.c);out.push({c:p.c,q,capSrc:"Partidas descritas"});
- });
- // quitar duplicados demoler-si-hay-contenedor
- if(out.some(o=>o.c.startsWith("DEM"))&&!usados.has("DEM07"))out.push({c:"DEM07",q:1});
- return{titulo,items:out};
-}
-
-// ===================== ESTADO =====================
-let CFG=JSON.parse(localStorage.getItem("cn_cfg")||"{}");
-let P={id:null,cli:"",tel:"",dir:"",ref:"",tit:"",val:30,gg:13,bi:6,dto:0,iva:21,obs:"",lineas:[]};
+// ===================== UTILIDADES =====================
 const $=id=>document.getElementById(id);
-const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-const cdc=()=>1+(+($("cdc").value||2))/100;
-const precio=p=>+(p.p*cdc()).toFixed(2);
-function ask(t,p,input){return new Promise(r=>{const m=$("mod");$("modT").textContent=t;$("modP").textContent=p||"";const i=$("modI");i.classList.toggle("hidden",!input);i.value="";if(input)i.placeholder=input;m.classList.add("on");if(input)setTimeout(()=>i.focus(),50);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>{const[i,d]=Math.abs(+n||0).toFixed(2).split(".");return((+n||0)<0?"−":"")+i.replace(/\B(?=(\d{3})+$)/g,".")+","+d+" €"};
+const nfmt=n=>(+n||0).toLocaleString("es-ES",{maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2400)}
+function ask(t,p,input){return new Promise(r=>{const m=$("mod");$("modT").textContent=t;$("modP").textContent=p||"";const i=$("modI");i.classList.toggle("hidden",!input);i.value="";if(input){i.placeholder=input;setTimeout(()=>i.focus(),50)}m.classList.add("on");
  $("modOk").onclick=()=>{m.classList.remove("on");r(input?i.value.trim():true)};$("modNo").onclick=()=>{m.classList.remove("on");r(input?null:false)}})}
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
+ if(v==="catalogo")renderCat();if(v==="historial")renderHist();if(v==="editor")render();if(v==="ajustes")loadCfg();if(v==="inicio")estadoInicio()}
 
-function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);if(v==="catalogo")renderCat();if(v==="historial")renderHist();if(v==="editor")render()}
+// ===================== GENERADOR (sin conexión) =====================
+const geo=a=>{const l=Math.sqrt(a);return{a,ml:4*l,w:4*l*(+CFG.alt||2.5)}};
+const NUMW={un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8};
+function cuentaAntes(t,i){const pre=t.slice(Math.max(0,i-14),i);const m=pre.match(/(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho)\s+(?:\w+\s+)?$/);if(!m)return 1;return NUMW[m[1]]||parseInt(m[1])||1}
+function areaCerca(t,i){const m=t.slice(i,i+48).match(/(\d+(?:\.\d+)?)\s*(?:m2|m²|metros|mts)/);return m?parseFloat(m[1]):null}
+const TPL={
+ bano:{re:/\bbanos?\b|\baseos?\b/,cap:"Baño",tit:"Reforma de baño",def:5,it:g=>[["B02",3],["B01",2],["B04",g.w],["B05",g.a],["B06",g.a],["B09",1],["B10",3],["B11",1],["B12",g.w],["B13",g.w],["B07",g.a],["B08",g.a],["B14",1],["B15",1],["B16",1],["B17",1],["B18",1],["B19",1],["B20",1],["B21",1],["B22",3]]},
+ cocina:{re:/\bcocinas?\b/,cap:"Cocina",tit:"Reforma de cocina",def:10,it:g=>{const m=Math.max(3,Math.round(g.ml*4.5)/10);return[["C01",m],["C02",1],["C03",1],["C04",m],["C05",g.w*.6],["C07",g.w*.6],["C08",g.w*.6],["C06",g.a],["C09",1],["C10",2],["C11",m],["C12",m],["C13",1],["C14",1],["C15",1],["C18",4]]}}
+};
+function interpretar(txt){
+ const t=norm(txt).replace(/(\d),(\d)/g,"$1.$2");
+ const out=[];const tit=[];const has=c=>out.some(o=>o.c===c);
+ const add=(c,q)=>{q=r2(q);if(q<=0)return;const o=out.find(x=>x.c===c);if(o)o.q=r2(o.q+q);else out.push({c,q})};
+ const gl=t.match(/(?:vivienda|piso|casa)[^.\d]{0,24}(\d+(?:\.\d+)?)\s*(?:m2|m²|metros)/);const aViv=gl?parseFloat(gl[1]):null;
+ // Estancias completas
+ for(const k in TPL){const T=TPL[k];const m=T.re.exec(t);if(!m)continue;const n=cuentaAntes(t,m.index);const a=areaCerca(t,m.index)||T.def;T.it(geo(a)).forEach(([c,q])=>add(c,q*n));tit.push(T.tit)}
+ const hayB=tit.includes("Reforma de baño"),hayC=tit.includes("Reforma de cocina");
+ const hit=(re,fn)=>{const m=re.exec(t);if(m)fn(m)};
+ // Pintura y alisado
+ hit(/\bpint(ar|ura|amos|o)\b/,m=>{const a=areaCerca(t,m.index)||aViv||80;add("V12",a*3.4);tit.push("Pintura")});
+ hit(/\balis(ar|ado)\b|gotele/,m=>{const a=areaCerca(t,m.index)||aViv||80;add("V11",a*2.4)});
+ // Suelo
+ hit(/(?:cambi|pon|coloc|sustitu|instal)\w*\s+(?:el\s+|de\s+|un\s+)?(?:suelo|pavimento)|parquet|parque\b|tarima|laminado/,m=>{const a=areaCerca(t,m.index)||aViv||60;const g=geo(a);
+  if(/baldosa|porcelanico|gres|ceramic/.test(t.slice(m.index,m.index+80))){add("B05",a);add("B06",a);add("B07",a)}else{add("V01",g.ml);add("V09",a);add("V08",a);add("V10",g.ml)}tit.push("Suelo")});
+ // Electricidad
+ hit(/instalacion electrica|electricidad (?:nueva|completa)|cablead|renovar la electricidad/,()=>{add("I01",1);add("I04",1);tit.push("Electricidad")});
+ hit(/boletin/,()=>{if(!has("I04"))add("I04",1)});
+ hit(/derivacion individual/,()=>add("I03",1));
+ hit(/\brozas\b/,m=>add("I02",cuentaAntes(t,m.index)>1?cuentaAntes(t,m.index):10));
+ // Carpintería
+ hit(/\bpuertas?\b/,m=>{const n=cuentaAntes(t,m.index);add("V02",n);add("V06",n)});
+ hit(/\bventanas?\b/,m=>{const n=cuentaAntes(t,m.index);add("V03",n);add("V07",n*1.5)});
+ hit(/\barmarios?\b/,m=>add("V04",cuentaAntes(t,m.index)));
+ hit(/(?:quitar|derrib\w*|demol\w*|tirar)\s+(?:el\s+)?falso techo/,m=>add("V05",areaCerca(t,m.index)||aViv||20));
+ hit(/\brodapies?\b/,()=>{if(!has("V10")){const g=geo(aViv||60);add("V01",g.ml);add("V10",g.ml)}});
+ // Cocina abierta
+ hit(/tabique|tirar (?:la |una )?pared|abrir la cocina/,m=>{add("C19",areaCerca(t,m.index)||10);add("C20",1)});
+ // Equipos y puntos sueltos
+ hit(/\bbanera\b/,()=>add("B03",1));
+ hit(/\btermo\b/,()=>add("L02",1));
+ hit(/lavavajillas/,()=>add("C17",1));
+ hit(/\bplaca\b|vitro|induccion/,()=>add("C16",1));
+ hit(/aire acondicionado|\bsplit\b/,()=>add("I05",1));
+ hit(/plataforma|elevadora/,m=>add("G03",cuentaAntes(t,m.index)));
+ hit(/puntos? de agua|tomas? de agua/,m=>add("L03",cuentaAntes(t,m.index)));
+ hit(/lavadora|lavanderia/,()=>{add("L01",1);if(!has("L03"))add("L03",1)});
+ if(!hayB){hit(/mampara/,()=>add("B19",1));hit(/plato de ducha/,()=>{add("B18",1);add("B20",1)});hit(/inodoro|\bwc\b|vater/,()=>add("B14",1));hit(/espejo/,()=>add("B17",1));hit(/extractor/,()=>add("B21",1));hit(/lavabo/,()=>{add("B15",1);add("B16",1)})}
+ if(!hayC){hit(/campana/,()=>add("C15",1));hit(/fregadero/,()=>{add("C13",1);add("C14",1)})}
+ if(!hayB&&!hayC)hit(/\bfocos?\b|apliques?/,m=>add("B22",cuentaAntes(t,m.index)));
+ // Residuos si hay derribos
+ if(out.some(o=>/^(C0[1-5]|C19|B0[1-5]|V0[1-5])$/.test(o.c)))add("G01",1);
+ return{titulo:[...new Set(tit)].join(" · "),items:out};
+}
+const PLANT={"Baño completo":"Reforma completa de baño de 5 m²","Cocina completa":"Reforma completa de cocina de 10 m²","Pintura de vivienda":"Pintar el piso de 80 m²","Cambio de suelo":"Cambiar el suelo de 60 m² por laminado","Instalación eléctrica":"Instalación eléctrica nueva completa y boletín"};
+$("plantillas").innerHTML=Object.keys(PLANT).map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join("");
+$("plantillas").onclick=e=>{const b=e.target.closest("[data-k]");if(b){$("desc").value=PLANT[b.dataset.k];$("desc").focus()}};
 
-// ===================== INICIO =====================
-function plantilla(k){$("desc").value=({baño:"Reforma completa de baño de 5 m²",cocina:"Reforma completa de cocina de 10 m²",pintura:"Pintar la vivienda de 80 m²",suelo:"Cambiar el suelo de 60 m² por laminado",electricidad:"Instalación eléctrica nueva completa en piso de 80 m²"})[k]}
+function linea(p,q){return{t:"p",c:p.c,d:p.d,u:p.u,q,pr:p.p,prod:p.e||0,pn:p.prod||"",ho:p.ho,hp:p.hp,m:p.m}}
 async function generar(){
  const txt=$("desc").value.trim();if(!txt)return toast("Describe la obra primero");
  const r=interpretar(txt);
- if(!r.items.length)return toast("No he reconocido partidas. Prueba con más detalle o usa el catálogo");
- if(P.lineas.length&&!await ask("Sustituir presupuesto","Ya hay un presupuesto abierto sin guardar. ¿Sustituirlo por el nuevo?"))return;
- nuevo(true);P.tit=r.titulo||"Reforma";P.obsDesc=txt;
- // agrupar por capítulo del catálogo
- const byCap={};r.items.forEach(i=>{const p=CAT.find(x=>x.c===i.c);(byCap[p.cap]=byCap[p.cap]||[]).push({...p,q:i.q})});
- CAPS.forEach(c=>{if(!byCap[c])return;P.lineas.push({t:"cap",d:c});byCap[c].forEach(p=>P.lineas.push({t:"p",c:p.c,d:p.d,u:p.u,q:p.q,pr:precio(p),h:p.h,m:p.m}))});
- go("editor");toast(r.items.length+" partidas generadas");
+ if(!r.items.length)return toast("No he reconocido partidas. Da más detalle o añádelas desde el catálogo");
+ if(P.lineas.length&&!await ask("Sustituir presupuesto","Hay un presupuesto abierto. Si no lo has guardado, se pierde. ¿Lo sustituyo por el nuevo?"))return;
+ P=vacio();P.tit=r.titulo||"Reforma";
+ ESTS.forEach(est=>{const its=r.items.map(i=>({p:cat(i.c),q:i.q})).filter(x=>x.p&&x.p.est===est);if(!its.length)return;P.lineas.push({t:"cap",d:est});its.forEach(x=>P.lineas.push(linea(x.p,x.q)))});
+ go("editor");toast(r.items.length+" partidas. Las cantidades son estimadas: revísalas");
 }
-// dictado por voz
 let rec=null;
 function dictar(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR)return toast("Tu navegador no permite dictado. Usa el micrófono del teclado del iPad.");
+ if(!SR)return toast("Este navegador no dicta. Usa el micrófono del teclado");
  if(rec){rec.stop();return}
  rec=new SR();rec.lang="es-ES";rec.continuous=true;rec.interimResults=true;
- const base=$("desc").value?$("desc").value+" ":"";
+ const base=$("desc").value?$("desc").value+" ":"";const b=$("btnMic");
  rec.onresult=e=>{let s="";for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$("desc").value=base+s};
- rec.onend=()=>{rec=null;$("btnMic").classList.remove("rec");$("btnMic").textContent="🎙️ Dictar"};
- rec.onerror=()=>toast("Error de micrófono. Comprueba permisos.");
- rec.start();$("btnMic").classList.add("rec");$("btnMic").textContent="⏹ Parar";
+ rec.onend=()=>{rec=null;b.classList.remove("rec");b.innerHTML=ic("mic")+"<span>Dictar</span>"};
+ rec.onerror=()=>toast("No he podido usar el micrófono. Revisa los permisos");
+ try{rec.start();b.classList.add("rec");b.innerHTML=ic("stop")+"<span>Parar</span>"}catch(e){rec=null}
 }
+function estadoInicio(){const n=P.lineas.filter(l=>l.t==="p").length;const b=$("btnSeguir");b.classList.toggle("hidden",!n);if(n)b.textContent="Seguir con «"+(P.tit||"Sin título")+"» · "+eur(P.tot||0)}
 
-// ===================== EDITOR =====================
-function bind(){["cli","tel","dir","ref","tit","val","gg","bi","dto","iva","obs"].forEach(k=>{$(k).value=P[k]??""});}
-function unbind(){["cli","tel","dir","ref","tit","val","gg","bi","dto","iva","obs"].forEach(k=>{P[k]=$(k).value});}
-document.addEventListener("input",e=>{if(e.target.closest("#v-editor .card:first-child, #obs"))unbind()});
+// ===================== PRESUPUESTO =====================
+const CAMPOS=["tit","cli","tel","dir","ref","val","ayu","dto","iva","obs"];
+function vacio(){const n=store.get("cn_hist",[]).length+1;return{id:null,v:2,cli:"",tel:"",dir:"",ref:new Date().getFullYear()+"-"+String(n).padStart(3,"0"),tit:"",val:30,ayu:+CFG.ayuDef||0,dto:0,iva:+CFG.ivaDef||21,obs:CFG.obsDef||"",lineas:[]}}
+function bind(){CAMPOS.forEach(k=>{$(k).value=P[k]??""})}
+function unbind(){CAMPOS.forEach(k=>{P[k]=$(k).value})}
 function render(){
- bind();const tb=$("tb");tb.innerHTML="";
- P.lineas.forEach((l,i)=>{
-  const tr=document.createElement("tr");
-  if(l.t==="cap"){tr.className="cap";tr.innerHTML=`<td colspan="5"><input value="${l.d}" style="background:none;border:none;color:var(--amarillo);font-weight:800;text-transform:uppercase;padding:2px" oninput="P.lineas[${i}].d=this.value"></td><td><button class="del" onclick="del(${i})">×</button></td>`}
-  else{const imp=l.q*l.pr;tr.innerHTML=`<td><textarea rows="2" style="min-height:0;padding:6px;font-size:13px" oninput="P.lineas[${i}].d=this.value">${l.d}</textarea></td><td><input value="${l.u}" style="width:52px" oninput="P.lineas[${i}].u=this.value"></td><td class="num"><input type="number" step="0.01" value="${l.q}" style="width:74px;text-align:right" oninput="P.lineas[${i}].q=+this.value;calc()"></td><td class="num"><input type="number" step="0.01" value="${l.pr}" style="width:84px;text-align:right" oninput="P.lineas[${i}].pr=+this.value;calc()"></td><td class="num" id="imp${i}"><b>${eur(imp)}</b></td><td><button class="del" onclick="del(${i})">×</button></td>`}
-  tb.appendChild(tr);
- });
- $("vacio").style.display=P.lineas.length?"none":"block";calc();
+ bind();
+ $("lines").innerHTML=P.lineas.map((l,i)=>l.t==="cap"
+  ?`<div class="cap" data-i="${i}"><input data-f="d" value="${esc(l.d)}" aria-label="Nombre del capítulo"><button class="icon-btn" data-del aria-label="Quitar capítulo">${ic("x")}</button></div>`
+  :`<div class="ln" data-i="${i}">
+     <textarea class="d" data-f="d" rows="1" aria-label="Partida" placeholder="Nombre de la partida">${esc(l.d)}</textarea>
+     <input class="pn" data-f="pn" value="${esc(l.pn||"")}" placeholder="Producto o material" aria-label="Producto o material">
+     <div class="f">
+      <label>Ud<input class="u" data-f="u" value="${esc(l.u)}"></label>
+      <label>Cantidad<input data-f="q" type="number" inputmode="decimal" step="0.01" value="${l.q}"></label>
+      <label>Partida €<input data-f="pr" type="number" inputmode="decimal" step="0.01" value="${l.pr}"></label>
+      <label>Producto €<input data-f="prod" type="number" inputmode="decimal" step="0.01" value="${l.prod||0}"></label>
+      <label>Importe<span class="imp" id="imp${i}"></span></label>
+      <button class="icon-btn del" data-del aria-label="Quitar partida">${ic("trash")}</button>
+     </div></div>`).join("");
+ $("vacio").classList.toggle("hidden",P.lineas.length>0);calc();
+}
+$("lines").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest("[data-i]");if(!f||!row)return;const l=P.lineas[+row.dataset.i];l[f]=["q","pr","prod"].includes(f)?(+e.target.value||0):e.target.value;calc()});
+$("lines").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;P.lineas.splice(+b.closest("[data-i]").dataset.i,1);render()});
+document.addEventListener("input",e=>{if(CAMPOS.includes(e.target.id))calc()});
+const impL=l=>l.q*((+l.pr||0)+(+l.prod||0));
+function totales(){
+ let sub=0,ho=0,hp=0,coste=0,venta=0,con=0,n=0;
+ P.lineas.forEach(l=>{if(l.t!=="p")return;n++;sub+=impL(l);
+  const tiene=l.ho!=null||l.hp!=null||l.m!=null;if(tiene){con++;ho+=l.q*(l.ho||0);hp+=l.q*(l.hp||0);coste+=l.q*((l.ho||0)*CFG.hOf+(l.hp||0)*CFG.hPe+(l.m||0));venta+=l.q*(+l.pr||0)}});
+ const ayu=sub*(+P.ayu||0)/100;const gg=P.v===2?0:sub*((+P.gg||0)+(+P.bi||0))/100;
+ const dto=(sub+ayu+gg)*(+P.dto||0)/100;const base=sub+ayu+gg-dto;const iva=base*(+P.iva||0)/100;
+ return{sub,ayu,gg,dto,base,iva,tot:base+iva,ho,hp,coste,venta,con,n};
 }
 function calc(){
- unbind();let pem=0,h=0,mat=0;
- P.lineas.forEach((l,i)=>{if(l.t!=="p")return;const imp=l.q*l.pr;pem+=imp;h+=l.q*(l.h||0);mat+=l.q*(l.m||0);const c=$("imp"+i);if(c)c.innerHTML="<b>"+eur(imp)+"</b>"});
- const ggbi=pem*((+P.gg)+(+P.bi))/100;const dto=(pem+ggbi)*(+P.dto)/100;const base=pem+ggbi-dto;const iva=base*(+P.iva)/100;
- $("tPem").textContent=eur(pem);$("tGgbi").textContent=eur(ggbi);$("tDto").textContent="− "+eur(dto);$("rDto").style.display=dto?"flex":"none";$("tBase").textContent=eur(base);$("tIva").textContent=eur(iva);$("tTot").textContent=eur(base+iva);
- $("sHoras").textContent=Math.round(h);$("sDias").textContent=Math.ceil(h/16);$("sMat").textContent=Math.round(mat)+" €";
- $("pillEstado").textContent=P.lineas.length?eur(base+iva):"Nuevo";$("tileActual").textContent=P.lineas.length?P.tit||"Sin título":"Vacío";
- P.tot=base+iva;
+ unbind();const T=totales();P.tot=T.tot;
+ P.lineas.forEach((l,i)=>{if(l.t==="p"){const c=$("imp"+i);if(c)c.textContent=eur(impL(l))}});
+ $("tSub").textContent=eur(T.sub);$("tAyu").textContent=eur(T.ayu);$("rGg").classList.toggle("hidden",!T.gg);$("tGg").textContent=eur(T.gg);
+ $("tDto").textContent="− "+eur(T.dto);$("tBase").textContent=eur(T.base);$("tIva").textContent=eur(T.iva);$("tTot").textContent=eur(T.tot);
+ $("bigTot").textContent=eur(T.tot);$("totLbl").textContent="Total con IVA · "+T.n+" partidas";
+ $("sHo").textContent=nfmt(T.ho);$("sHp").textContent=nfmt(T.hp);$("sCoste").textContent=eur(T.coste);
+ $("sMar").textContent=T.venta?Math.round((T.venta-T.coste)/T.venta*100)+" %":"–";
+ $("sNota").textContent=T.n?`Calculado con ${T.con} de ${T.n} partidas, las que tienen desglose en tu base. No incluye el coste de los productos.`:"";
+ $("hdrRef").textContent=P.lineas.length?P.ref:"";
+ store.set("cn_draft",P);
 }
-function del(i){P.lineas.splice(i,1);render()}
-async function addCap(){const d=await ask("Nuevo capítulo","",'Ej.: Fontanería');if(d){P.lineas.push({t:"cap",d});render()}}
-function addLibre(){P.lineas.push({t:"p",c:"LIB",d:"",u:"ud",q:1,pr:0,h:0,m:0});render();setTimeout(()=>{const ta=$("tb").querySelectorAll("textarea");ta[ta.length-1]?.focus()},50)}
-function addCat(c){const p=CAT.find(x=>x.c===c);if(!P.lineas.some(l=>l.t==="cap"&&l.d===p.cap))P.lineas.push({t:"cap",d:p.cap});
- // insertar tras su capítulo
- let idx=P.lineas.findIndex(l=>l.t==="cap"&&l.d===p.cap);let j=idx+1;while(j<P.lineas.length&&P.lineas[j].t!=="cap")j++;
- P.lineas.splice(j,0,{t:"p",c:p.c,d:p.d,u:p.u,q:p.u==="m²"?10:1,pr:precio(p),h:p.h,m:p.m});toast("Añadida: "+p.d.slice(0,30)+"…");calc()}
-async function nuevo(silent){if(silent!==true&&P.lineas.length&&!await ask("Nuevo presupuesto","Se descartará el actual si no lo has guardado. ¿Continuar?"))return;
- const n=(JSON.parse(localStorage.getItem("cn_hist")||"[]").length+1);
- P={id:null,cli:"",tel:"",dir:"",ref:new Date().getFullYear()+"-"+String(n).padStart(3,"0"),tit:"",val:30,gg:13,bi:6,dto:0,iva:21,obs:$("obs").value,lineas:[]};render();if(silent!==true){go("editor");toast("Presupuesto nuevo "+P.ref);setTimeout(()=>$("cli").focus(),100)}}
+async function addCap(){const d=await ask("Nuevo capítulo","","Ej.: Dormitorio principal");if(d){P.lineas.push({t:"cap",d});render()}}
+function addLibre(){P.lineas.push({t:"p",c:"LIB",d:"",u:"ud",q:1,pr:0,prod:0,pn:"",ho:null,hp:null,m:null});render();setTimeout(()=>{const ta=$("lines").querySelectorAll("textarea");ta[ta.length-1]?.focus()},50)}
+function addCat(c){const p=cat(c);let idx=P.lineas.findIndex(l=>l.t==="cap"&&l.d===p.est);if(idx<0){P.lineas.push({t:"cap",d:p.est});idx=P.lineas.length-1}
+ let j=idx+1;while(j<P.lineas.length&&P.lineas[j].t!=="cap")j++;P.lineas.splice(j,0,linea(p,1));P.tot=totales().tot;store.set("cn_draft",P);toast("Añadida a "+p.est+": "+p.d)}
+async function nuevo(){if(P.lineas.length&&!await ask("Nuevo presupuesto","Si no has guardado el actual, se pierde. ¿Empiezo uno nuevo?"))return;P=vacio();render();go("inicio");toast("Presupuesto nuevo "+P.ref)}
 
 // ===================== HISTORIAL =====================
 function guardar(){unbind();if(!P.lineas.length)return toast("No hay partidas que guardar");
- const H=JSON.parse(localStorage.getItem("cn_hist")||"[]");P.id=P.id||Date.now();P.fecha=new Date().toISOString();
- const i=H.findIndex(x=>x.id===P.id);if(i>=0)H[i]=P;else H.unshift(P);localStorage.setItem("cn_hist",JSON.stringify(H));toast("Guardado ✓");tiles()}
-function renderHist(){const H=JSON.parse(localStorage.getItem("cn_hist")||"[]");const el=$("histList");
- el.innerHTML=H.length?"":"<p class='muted'>Todavía no hay presupuestos guardados.</p>";
- H.forEach(p=>{const d=document.createElement("div");d.className="hist";d.innerHTML=`<div><div class="n">${p.tit||"Sin título"} · ${p.cli||"sin cliente"}</div><div class="s">${p.ref||""} · ${new Date(p.fecha).toLocaleDateString("es-ES")} · ${p.lineas.filter(l=>l.t==="p").length} partidas</div></div><div class="p">${eur(p.tot||0)}</div><button class="del" data-del="1">×</button>`;
- d.querySelector("[data-del]").onclick=async e=>{e.stopPropagation();if(await ask("Borrar presupuesto","¿Borrar "+(p.tit||"este presupuesto")+"?")){localStorage.setItem("cn_hist",JSON.stringify(H.filter(x=>x.id!==p.id)));renderHist();tiles()}};
- d.onclick=()=>{P=JSON.parse(JSON.stringify(p));go("editor")};
- d.oncontextmenu=async e=>{e.preventDefault();if(await ask("Borrar presupuesto","¿Borrar "+(p.tit||"este presupuesto")+"?")){localStorage.setItem("cn_hist",JSON.stringify(H.filter(x=>x.id!==p.id)));renderHist()}};
- el.appendChild(d)})}
-function tiles(){const H=JSON.parse(localStorage.getItem("cn_hist")||"[]");$("tileHist").textContent=H.length+" guardados";$("tileCat").textContent=CAT.length+" partidas"}
+ const H=store.get("cn_hist",[]);P.id=P.id||Date.now();P.fecha=new Date().toISOString();P.tot=totales().tot;
+ const i=H.findIndex(x=>x.id===P.id);if(i>=0)H[i]=P;else H.unshift(P);
+ toast(store.set("cn_hist",H)?"Guardado en el historial":"No se ha podido guardar en este dispositivo")}
+function renderHist(){const H=store.get("cn_hist",[]);const el=$("histList");
+ el.innerHTML=H.length?H.map(p=>`<div class="item" data-id="${p.id}"><button class="grow" data-open style="text-align:left"><div class="t">${esc(p.tit||"Sin título")} · ${esc(p.cli||"sin cliente")}</div><div class="muted">${esc(p.ref||"")} · ${new Date(p.fecha).toLocaleDateString("es-ES")} · ${p.lineas.filter(l=>l.t==="p").length} partidas</div></button><div class="p">${eur(p.tot)}</div><button class="icon-btn" data-del aria-label="Borrar">${ic("trash")}</button></div>`).join(""):`<div class="empty">Todavía no hay presupuestos guardados.</div>`}
+$("histList").addEventListener("click",async e=>{const row=e.target.closest("[data-id]");if(!row)return;const H=store.get("cn_hist",[]);const p=H.find(x=>String(x.id)===row.dataset.id);if(!p)return;
+ if(e.target.closest("[data-del]")){if(await ask("Borrar presupuesto","¿Borro «"+(p.tit||"Sin título")+"»? No se puede recuperar.")){store.set("cn_hist",H.filter(x=>x.id!==p.id));renderHist()}}
+ else if(e.target.closest("[data-open]")){P=JSON.parse(JSON.stringify(p));go("editor")}});
 
 // ===================== CATÁLOGO =====================
 let capF="";
 function renderCat(){
- const f=$("capFiltros");if(!f.children.length){f.innerHTML=`<button class="b-sm b-dark" onclick="capF='';renderCat()">Todos</button>`+CAPS.map(c=>`<button class="b-sm b-ghost" onclick="capF='${c}';renderCat()">${c}</button>`).join("");f.querySelectorAll("button").forEach(b=>b.style.flex="0 0 auto")}
- f.querySelectorAll("button").forEach(b=>{const on=(b.textContent==="Todos"&&!capF)||b.textContent===capF;b.className="b-sm "+(on?"b-dark":"b-ghost")});
- const q=norm($("buscar").value);const el=$("catList");el.innerHTML="";
- CAT.filter(p=>(!capF||p.cap===capF)&&(!q||norm(p.d+" "+p.k).includes(q))).forEach(p=>{const d=document.createElement("div");d.className="cat-item";d.innerHTML=`<div><b>${p.d}</b><div class="muted">${p.cap} · ${p.c}</div></div><div style="text-align:right;white-space:nowrap"><b>${eur(precio(p))}</b><div class="muted">/${p.u}</div></div>`;d.onclick=()=>addCat(p.c);el.appendChild(d)})}
+ const ests=ESTS.filter(e=>CAT.some(p=>p.est===e));
+ $("capFiltros").innerHTML=["",...ests].map(c=>`<button class="chip ${c===capF?"on":""}" data-c="${c}">${c||"Todas"}</button>`).join("");
+ const q=norm($("buscar").value);const L=CAT.filter(p=>(!capF||p.est===capF)&&(!q||norm(p.d+" "+p.prod+" "+p.est).includes(q)));
+ $("catList").innerHTML=L.length?L.map(p=>`<div class="item"><button class="grow" data-add="${p.c}" style="text-align:left"><div class="t">${esc(p.d)}</div><div class="muted">${esc(p.est)}${p.prod?" · "+esc(p.prod):""}${p.n?" · "+esc(p.n):""}${p.mod?" · precio cambiado":""}${p.propia?" · tuya":""}</div></button><div class="p">${eur(p.p+(p.e||0))}<div class="muted">/${esc(p.u)}</div></div><button class="icon-btn" data-ed="${p.c}" aria-label="Cambiar precio">${ic("edit")}</button></div>`).join(""):`<div class="empty">Ninguna partida coincide. Puedes crearla con «Nueva partida».</div>`;
+ $("catInfo").textContent=CAT.length+" partidas. Toca una para añadirla al presupuesto.";
+}
+$("capFiltros").onclick=e=>{const b=e.target.closest("[data-c]");if(b){capF=b.dataset.c;renderCat()}};
+$("catList").onclick=e=>{const a=e.target.closest("[data-add]"),d=e.target.closest("[data-ed]");if(a)addCat(a.dataset.add);else if(d)editPartida(d.dataset.ed)};
+let edC=null;
+function editPartida(c){edC=c||null;const p=c?cat(c):{est:capF||"Vivienda",d:"",u:"ud",p:0,e:0,prod:""};
+ $("mpT").textContent=c?"Cambiar partida":"Nueva partida";$("mpEst").innerHTML=ESTS.map(e=>`<option ${e===p.est?"selected":""}>${e}</option>`).join("");
+ $("mpD").value=p.d;$("mpU").value=p.u;$("mpP").value=p.p;$("mpE").value=p.e||0;$("mpProd").value=p.prod||"";
+ $("mpReset").classList.toggle("hidden",!(c&&p.mod));$("mpReset").textContent="Volver al precio de la base";
+ if(c&&p.propia){$("mpReset").classList.remove("hidden");$("mpReset").textContent="Borrar esta partida"}
+ $("modPart").classList.add("on")}
+function cerrarPart(){$("modPart").classList.remove("on")}
+function guardarPart(){const v={est:$("mpEst").value,d:$("mpD").value.trim(),u:$("mpU").value.trim()||"ud",p:+$("mpP").value||0,e:+$("mpE").value||0,prod:$("mpProd").value.trim()};
+ if(!v.d)return toast("Escribe el nombre de la partida");
+ if(edC){const x=CATX.extra.find(z=>z.c===edC);if(x)Object.assign(x,v);else CATX.over[edC]=v}else CATX.extra.push(Object.assign({c:"X"+Date.now()},v));
+ store.set("cn_cat",CATX);buildCat();cerrarPart();renderCat();toast("Partida guardada en tu catálogo")}
+function resetPart(){if(!edC)return;if(CATX.over[edC])delete CATX.over[edC];else CATX.extra=CATX.extra.filter(z=>z.c!==edC);store.set("cn_cat",CATX);buildCat();cerrarPart();renderCat()}
 
-// ===================== EXPORTACIONES =====================
+// ===================== SALIDAS =====================
 function descargar(nombre,contenido,tipo){const b=new Blob([contenido],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}
-function exportCSV(){unbind();let s="Capítulo;Código;Descripción;Ud;Cantidad;Precio;Importe\n";let cap="";P.lineas.forEach(l=>{if(l.t==="cap"){cap=l.d;return}s+=[cap,l.c,'"'+l.d.replace(/"/g,'""')+'"',l.u,String(l.q).replace(".",","),String(l.pr).replace(".",","),String((l.q*l.pr).toFixed(2)).replace(".",",")].join(";")+"\n"});descargar((P.ref||"presupuesto")+".csv","\ufeff"+s,"text/csv")}
+function resumenTexto(){unbind();const T=totales();let s="Presupuesto "+P.ref+(P.tit?" · "+P.tit:"")+(P.cli?"\nCliente: "+P.cli:"")+"\n";
+ P.lineas.forEach(l=>{if(l.t==="cap"){s+="\n"+l.d+"\n";return}s+="- "+l.d+": "+nfmt(l.q)+" "+l.u+" × "+eur((+l.pr||0)+(+l.prod||0))+" = "+eur(impL(l))+"\n"});
+ s+="\nPartidas: "+eur(T.sub)+(T.ayu?"\nAyudas CONNI ("+nfmt(P.ayu)+" %): "+eur(T.ayu):"")+(T.dto?"\nDescuento: − "+eur(T.dto):"")+"\nBase imponible: "+eur(T.base)+"\nIVA ("+nfmt(P.iva)+" %): "+eur(T.iva)+"\nTotal: "+eur(T.tot)+"\n";return s}
+async function copiarResumen(){if(!P.lineas.length)return toast("No hay partidas");const s=resumenTexto();
+ try{await navigator.clipboard.writeText(s);toast("Resumen copiado")}catch(e){const ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Resumen copiado")}catch(x){toast("No se ha podido copiar")}ta.remove()}}
+function exportCSV(){unbind();const n=v=>String(r2(v)).replace(".",",");let s="Capítulo;Código;Partida;Producto;Ud;Cantidad;Precio partida;Precio producto;Importe\n";let cap="";
+ P.lineas.forEach(l=>{if(l.t==="cap"){cap=l.d;return}s+=[cap,l.c,'"'+l.d.replace(/"/g,'""')+'"','"'+(l.pn||"").replace(/"/g,'""')+'"',l.u,n(l.q),n(l.pr),n(l.prod||0),n(impL(l))].join(";")+"\n"});
+ descargar((P.ref||"presupuesto")+".csv","\ufeff"+s,"text/csv")}
 function exportBC3(){unbind();const f=new Date();const fe=String(f.getDate()).padStart(2,"0")+String(f.getMonth()+1).padStart(2,"0")+f.getFullYear();
- const cod=s=>s.replace(/[^A-Z0-9]/gi,"").toUpperCase().slice(0,12);const root=(cod(P.ref)||"PRES")+"##";
- let s="~V|Siempre Con-Nivel S.L.|FIEBDC-3/2020|Presupuesto Con-Nivel|"+fe+"|ANSI|||||\n";
- s+="~K|\\3\\3\\3\\2\\2\\2\\2\\EUR\\|0|\n";
- s+=`~C|${root}|| ${P.tit||"Presupuesto"}|0|${fe}|0|\n`;
- let dRoot="~D|"+root+"|";let cap="",capc="",n=0,dCap="";const caps=[];
- P.lineas.forEach(l=>{if(l.t==="cap"){if(capc)caps.push(dCap+"|");n++;cap=l.d;capc=cod(P.ref||"PRES")+"C"+n+"#";dRoot+=capc+"\\1\\1\\";s+=`~C|${capc}||${cap}|0|${fe}|0|\n`;dCap="~D|"+capc+"|";return}
-  const pc=cod(P.ref||"P")+"_"+l.c+"_"+Math.random().toString(36).slice(2,5).toUpperCase();
-  s+=`~C|${pc}|${l.u}|${l.d.replace(/\|/g,"/")}|${l.pr.toFixed(2)}|${fe}|0|\n`;dCap+=pc+"\\1\\"+(+l.q).toFixed(3)+"\\"});
- if(capc)caps.push(dCap+"|");s+=dRoot+"|\n"+caps.join("\n")+"\n";
- descargar((P.ref||"presupuesto")+".bc3",s,"text/plain;charset=windows-1252");toast("BC3 listo para PlanReforma")}
-function imprimir(){unbind();calc();const pr=$("print");let cap="",filas="";
- P.lineas.forEach(l=>{if(l.t==="cap"){filas+=`<tr class="cap"><td colspan="5">${l.d}</td></tr>`;return}filas+=`<tr><td>${l.d}</td><td>${l.u}</td><td class="num">${l.q}</td><td class="num">${eur(l.pr)}</td><td class="num"><b>${eur(l.q*l.pr)}</b></td></tr>`});
- pr.innerHTML=`<div class="ph"><div><h1>${CFG.emp||"Siempre Con-Nivel S.L."}</h1><div>NIF ${CFG.nif||"B44635605"} · Valencia<br>${CFG.empTel||""} ${CFG.empMail||""}</div></div><div style="text-align:right"><div class="disp" style="font-size:22px">Presupuesto ${P.ref}</div>${new Date().toLocaleDateString("es-ES")}<br>Validez ${P.val} días</div></div>
- <div style="display:flex;gap:30px;margin-bottom:14px"><div><b>Cliente</b><br>${P.cli}<br>${P.tel}</div><div><b>Obra</b><br>${P.dir}</div></div>
- <h2 style="font-size:22px;margin-bottom:8px">${P.tit}</h2>
- <table><thead><tr><th>Descripción</th><th>Ud</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>${filas}</tbody></table>
- <div class="tot" style="margin-top:16px;max-width:360px;margin-left:auto">${$("tPem").parentElement.parentElement.innerHTML}</div>
- <p style="margin-top:16px;white-space:pre-wrap;font-size:12px">${P.obs}</p>
- <div style="display:flex;justify-content:space-between;margin-top:50px;font-size:12px"><div>Firma empresa<br><br><br>________________________</div><div>Conforme cliente<br><br><br>________________________</div></div>`;
+ const cod=s=>String(s).replace(/[^A-Z0-9]/gi,"").toUpperCase().slice(0,12);const lim=s=>String(s).replace(/[|~\\]/g,"/").replace(/\r?\n/g," ");const root=(cod(P.ref)||"PRES")+"##";
+ let s="~V|Siempre Con-Nivel S.L.|FIEBDC-3/2020|Presupuesto Con-Nivel|"+fe+"|ANSI|||||\r\n~K|\\3\\3\\3\\2\\2\\2\\2\\EUR\\|0|\r\n";
+ s+=`~C|${root}||${lim(P.tit||"Presupuesto")}|0|${fe}|0|\r\n`;
+ let dRoot="~D|"+root+"|",capc="",n=0,k=0,dCap="";const caps=[];
+ const abre=d=>{if(capc)caps.push(dCap+"|");n++;capc=(cod(P.ref)||"PRES")+"C"+n+"#";dRoot+=capc+"\\1\\1\\";s+=`~C|${capc}||${lim(d)}|0|${fe}|0|\r\n`;dCap="~D|"+capc+"|"};
+ P.lineas.forEach(l=>{if(l.t==="cap"){abre(l.d);return}if(!capc)abre("Partidas");k++;
+  const pc=(cod(l.c)||"P")+"_"+String(k).padStart(3,"0");s+=`~C|${pc}|${l.u.replace("²","2")}|${lim(l.d)}|${((+l.pr||0)+(+l.prod||0)).toFixed(2)}|${fe}|0|\r\n`;if(l.pn)s+=`~T|${pc}|${lim(l.d+". "+l.pn)}|\r\n`;dCap+=pc+"\\1\\"+(+l.q).toFixed(3)+"\\"});
+ if(capc)caps.push(dCap+"|");s+=dRoot+"|\r\n"+caps.join("\r\n")+"\r\n";
+ const bytes=new Uint8Array([...s].map(ch=>{const c=ch.charCodeAt(0);return c<256?c:63}));
+ descargar((P.ref||"presupuesto")+".bc3",bytes,"application/octet-stream");toast("BC3 listo para Plan Reforma")}
+function imprimir(){if(!P.lineas.length)return toast("No hay partidas");unbind();const T=totales();
+ const filas=P.lineas.map(l=>l.t==="cap"?`<tr class="pc"><td colspan="5">${esc(l.d)}</td></tr>`:`<tr><td>${esc(l.d)}${l.pn?`<br><small>${esc(l.pn)}</small>`:""}</td><td>${esc(l.u)}</td><td class="num">${nfmt(l.q)}</td><td class="num">${eur((+l.pr||0)+(+l.prod||0))}</td><td class="num"><b>${eur(impL(l))}</b></td></tr>`).join("");
+ $("print").innerHTML=`<div class="ph"><div><h1>${esc(CFG.emp)}</h1><div>NIF ${esc(CFG.nif)}<br>${esc(CFG.empDir)}<br>${esc(CFG.empTel)} ${esc(CFG.empMail)}</div></div><div style="text-align:right"><h1>Presupuesto ${esc(P.ref)}</h1>${new Date().toLocaleDateString("es-ES")}<br>Validez: ${esc(P.val)} días</div></div>
+ <div style="display:flex;gap:32px"><div><b>Cliente</b><br>${esc(P.cli)}<br>${esc(P.tel)}</div><div><b>Obra</b><br>${esc(P.dir)}</div></div>
+ <h2>${esc(P.tit)}</h2>
+ <table><thead><tr><th>Partida</th><th>Ud</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>${filas}</tbody></table>
+ <div class="pt"><div><span>Partidas</span><span>${eur(T.sub)}</span></div>${T.ayu?`<div><span>Ayudas CONNI (${nfmt(P.ayu)} %)</span><span>${eur(T.ayu)}</span></div>`:""}${T.gg?`<div><span>Gastos generales y beneficio</span><span>${eur(T.gg)}</span></div>`:""}${T.dto?`<div><span>Descuento (${nfmt(P.dto)} %)</span><span>− ${eur(T.dto)}</span></div>`:""}<div><span>Base imponible</span><span>${eur(T.base)}</span></div><div><span>IVA (${nfmt(P.iva)} %)</span><span>${eur(T.iva)}</span></div><div class="t"><span>Total</span><span>${eur(T.tot)}</span></div></div>
+ <p style="margin-top:16px;white-space:pre-wrap">${esc(P.obs)}</p>
+ <div style="display:flex;justify-content:space-between;margin-top:48px"><div>Firma de la empresa<br><br><br>________________________</div><div>Conforme del cliente<br><br><br>________________________</div></div>`;
  window.print()}
 
-// ===================== CONFIG =====================
-function saveCfg(){CFG={hOf:$("hOf").value,hPe:$("hPe").value,cdc:$("cdc").value,emp:$("emp").value,nif:$("nif").value,empTel:$("empTel").value,empMail:$("empMail").value};localStorage.setItem("cn_cfg",JSON.stringify(CFG));toast("Tarifas guardadas")}
-function loadCfg(){Object.keys(CFG).forEach(k=>{if($(k))$(k).value=CFG[k]})}
-function backup(){descargar("copia_presupuestos_"+Date.now()+".json",JSON.stringify({cfg:CFG,hist:JSON.parse(localStorage.getItem("cn_hist")||"[]")},null,1),"application/json")}
-async function borrarTodo(){if(await ask("Borrar todo","Se borrarán todos los presupuestos guardados.")){localStorage.removeItem("cn_hist");toast("Borrado");tiles()}}
+// ===================== AJUSTES Y COPIA =====================
+const CK=Object.keys(CFG_DEF);
+function loadCfg(){CK.forEach(k=>{$(k).value=CFG[k]})}
+function saveCfg(){CK.forEach(k=>{const v=$(k).value;CFG[k]=typeof CFG_DEF[k]==="number"?(+v||0):v});toast(store.set("cn_cfg2",CFG)?"Ajustes guardados":"No se ha podido guardar");}
+function backup(){descargar("copia_presupuestos_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({app:"PresupuestoConNivel",cfg:CFG,cat:CATX,hist:store.get("cn_hist",[])},null,1),"application/json")}
+function importar(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!Array.isArray(d.hist))throw 0;
+  const H=store.get("cn_hist",[]);let n=0;d.hist.forEach(p=>{if(!H.some(x=>x.id===p.id)){H.push(p);n++}});H.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));store.set("cn_hist",H);
+  if(d.cat&&d.cat.over){Object.assign(CATX.over,d.cat.over);(d.cat.extra||[]).forEach(x=>{if(!CATX.extra.some(z=>z.c===x.c))CATX.extra.push(x)});store.set("cn_cat",CATX);buildCat()}
+  toast(n+" presupuestos importados")}catch(e){toast("Ese archivo no es una copia de esta aplicación")}inp.value=""};rd.readAsText(f)}
 
-loadCfg();tiles();nuevo(true);
+// ===================== ARRANQUE =====================
+buildCat();
+P=store.get("cn_draft",null);if(!P||!Array.isArray(P.lineas))P=vacio();
+P.lineas.forEach(l=>{if(l.t==="p"&&l.prod==null)l.prod=0});
+bind();P.tot=totales().tot;estadoInicio();
+if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
